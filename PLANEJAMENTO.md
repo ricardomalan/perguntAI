@@ -42,7 +42,12 @@ Pergunta (idioma da UI)
 
 - UI: mensagens estáticas `messages/pt-BR.json` e `messages/en.json` (next-intl). Sem serviço externo.
 - Respostas: busca já no idioma da UI (`language` do Tavily: `pt`/`en`, apenas impulsiona o ranking, não filtra; a pergunta não é alterada); LLM do navegador responde no idioma da UI.
+- **Tradução automática da visão geral:** o `answer` do Tavily costuma vir em inglês mesmo com `language: "pt"`. No cliente, ao chegar a resposta, detecta-se o idioma do `answer`; se for diferente do da UI, traduz-se (Chrome Translator → MyMemory, timeout de 8 s) **antes** de o efeito de escrita começar (enquanto isso, esqueleto "Traduzindo..."). Rótulo "Traduzido automaticamente · Ver original"; falha/timeout → mostra o original com aviso discreto. Snippets das fontes e respostas da IA do navegador não são traduzidos sozinhos. Estado em `use-message-translation` (mesmo do botão manual).
 - Tradução de conteúdo sob demanda (ex.: trecho em outro idioma): **Chrome Translator API** (on-device) quando disponível → reserva **MyMemory** (`api.mymemory.translated.net`, chamada do navegador, sem chave, sem e-mail; pedaços de ≤480 bytes; cota anônima ~5000 caracteres/dia por IP; o texto vai a um serviço de terceiros e a UI avisa). Idioma de origem: `LanguageDetector` do Chrome ou heurística pt x en.
+
+## Respostas prontas (sem gastar pergunta)
+
+Mensagens sobre o próprio assistente (saudação, "quem é você", "o que você pode responder / como funciona / ajuda", agradecimento) são respondidas no cliente, com texto i18n (`Canned.*`), **sem** chamar `/api/ask` e sem mexer nos limites. Detecção conservadora por padrões pt/en (`src/lib/client/canned/`): a mensagem inteira, normalizada (minúsculas, sem acento/pontuação), precisa ser só a frase; "oi, qual a capital da França?" ou "como funciona a fotossíntese?" vão para a busca. Só no modo web (no modo IA, a pergunta vai ao LLM). Selo: "Resposta do perguntAI (não gasta perguntas)". Os números de limite vêm da API (placeholders `{max}`/`{hours}`).
 
 ## Segurança (repo público)
 
