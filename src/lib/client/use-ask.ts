@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { AskLimits, AskLocale, AskResponse } from "@/lib/ask/types";
+import type { AskLimits, AskLocale, AskResponse, AskSource } from "@/lib/ask/types";
 import {
   askQuestion,
   fetchLimits,
@@ -10,6 +10,12 @@ import {
   type ClientOptions,
 } from "./ask-client";
 import { isExhausted } from "./limits-format";
+import {
+  buildFollowUpMessages,
+  type ContextBlock,
+  type HistoryTurn,
+  type LlmChatMessage,
+} from "./llm/prompt";
 
 export type UserMessage = { id: string; role: "user"; content: string };
 
@@ -23,11 +29,55 @@ export type AssistantMessage = {
   error?: { code: AskClientErrorCode; limits?: AskLimits; retryable: boolean };
 };
 
-export type ChatMessage = UserMessage | AssistantMessage;
+/**
+ * Resposta da "IA no navegador" a uma pergunta de continuação. Não passa por
+ * `/api/ask`: não consome perguntas. `sources` são as fontes numeradas que o
+ * modelo recebeu como contexto (as citações [n] do texto apontam para elas).
+ */
+export type LlmMessage = {
+  id: string;
+  role: "llm";
+  question: string;
+  locale: AskLocale;
+  status: "pending" | "streaming" | "done" | "error";
+  text: string;
+  sources: AskSource[];
+};
+
+export type ChatMessage = UserMessage | AssistantMessage | LlmMessage;
+
+/** O que o hook precisa do LLM local (o `LlmProvider` implementa; nos testes, um mock). */
+export type LlmGenerator = {
+  ready: boolean;
+  /** Já há uma geração em andamento (o engine atende uma por vez). */
+  busy?: boolean;
+  generate: (
+    messages: LlmChatMessage[],
+    options: { onToken: (fullText: string) => void; signal?: AbortSignal },
+  ) => Promise<string>;
+};
 
 export type UseAskOptions = ClientOptions & {
   locale: AskLocale;
+  llm?: LlmGenerator;
 };
+
+const hasWebContent = (m: ChatMessage): m is AssistantMessage & { response: AskResponse } =>
+  m.role === "assistant" &&
+  m.status === "done" &&
+  !!m.response &&
+  (!!m.response.answer || m.response.sources.length > 0);
+
+function toHistory(messages: ChatMessage[]): HistoryTurn[] {
+  return messages.flatMap((m): HistoryTurn[] => {
+    if (m.role === "user") return [{ role: "user", content: m.content }];
+    if (m.role === "assistant") {
+      const answer = m.status === "done" ? m.response?.answer : null;
+      return answer ? [{ role: "assistant", content: answer }] : [];
+    }
+    return m.status === "done" && m.text ? [{ role: "assistant", content: m.text }] : [];
+  });
+}
 
 /** Maior atraso aceito por setTimeout (~24,8 dias); acima disso ele dispara na hora. */
 const MAX_TIMER_MS = 24 * 60 * 60 * 1000;
@@ -35,11 +85,11 @@ const MAX_TIMER_MS = 24 * 60 * 60 * 1000;
 /**
  * Estado da conversa (somente em memória) + chamadas à API.
  *
- * Fase 4: o histórico em `messages` (pergunta + `response.answer`/`sources`) é o
- * contexto que a "IA no navegador" pode usar para perguntas de continuação, que
- * NÃO passam por `ask` (portanto não consomem perguntas).
+ * Perguntas de continuação (`askLlm`) vão só para o LLM local, com o contexto das
+ * últimas respostas da web e um histórico curto. NÃO chamam `/api/ask`, não mexem
+ * nos limites e não bloqueiam `ask` (mas só uma geração local roda por vez).
  */
-export function useAsk({ locale, fetchImpl, timeoutMs }: UseAskOptions) {
+export function useAsk({ locale, fetchImpl, timeoutMs, llm }: UseAskOptions) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [limits, setLimits] = useState<AskLimits | null>(null);
   const [dailyCapReached, setDailyCapReached] = useState(false);
@@ -49,8 +99,12 @@ export function useAsk({ locale, fetchImpl, timeoutMs }: UseAskOptions) {
   const generation = useRef(0);
   const counter = useRef(0);
   const clientOptions = useRef<ClientOptions>({ fetchImpl, timeoutMs });
+  const llmRef = useRef<LlmGenerator | undefined>(llm);
+  const llmAbort = useRef<AbortController | null>(null);
+  const llmBusy = useRef(false);
   useEffect(() => {
     clientOptions.current = { fetchImpl, timeoutMs };
+    llmRef.current = llm;
   });
 
   const refreshLimits = useCallback(async () => {
@@ -63,6 +117,7 @@ export function useAsk({ locale, fetchImpl, timeoutMs }: UseAskOptions) {
     void refreshLimits();
     return () => {
       mounted.current = false;
+      llmAbort.current?.abort();
     };
   }, [refreshLimits]);
 
@@ -150,6 +205,84 @@ export function useAsk({ locale, fetchImpl, timeoutMs }: UseAskOptions) {
     [limits, locale, run],
   );
 
+  const llmGenerating = messages.some(
+    (m) => m.role === "llm" && (m.status === "pending" || m.status === "streaming"),
+  );
+  /** IA pronta e já existe uma resposta da web para servir de contexto. */
+  const llmAvailable = !!llm?.ready && messages.some(hasWebContent);
+  const canAskLlm = llmAvailable && !llm?.busy && !llmGenerating;
+
+  /** Atualiza uma mensagem do LLM por id. */
+  const updateLlm = useCallback(
+    (id: string, patch: Partial<LlmMessage>) =>
+      setMessages((prev) =>
+        prev.map((m) => (m.id === id && m.role === "llm" ? { ...m, ...patch } : m)),
+      ),
+    [],
+  );
+
+  /**
+   * Pergunta de continuação para a IA do navegador (grátis: não chama `/api/ask`).
+   * Devolve false se foi ignorada (IA não pronta, sem resposta da web, ocupada).
+   */
+  const askLlm = useCallback(
+    (question: string): boolean => {
+      const text = question.trim();
+      const generator = llmRef.current;
+      if (!text || !generator?.ready || generator.busy || llmBusy.current) return false;
+      const webBlocks: ContextBlock[] = messages.filter(hasWebContent).map((m) => ({
+        question: m.question,
+        answer: m.response.answer,
+        sources: m.response.sources,
+      }));
+      if (webBlocks.length === 0) return false;
+
+      const { messages: prompt, sources } = buildFollowUpMessages({
+        locale,
+        question: text,
+        webBlocks,
+        history: toHistory(messages),
+      });
+      const n = ++counter.current;
+      const id = `l${n}`;
+      const gen = generation.current;
+      const controller = new AbortController();
+      llmAbort.current = controller;
+      llmBusy.current = true;
+      setMessages((prev) => [
+        ...prev,
+        { id: `u${n}`, role: "user", content: text },
+        { id, role: "llm", question: text, locale, status: "pending", text: "", sources },
+      ]);
+
+      void (async () => {
+        try {
+          const full = await generator.generate(prompt, {
+            signal: controller.signal,
+            onToken: (partial) => {
+              if (gen === generation.current && mounted.current) {
+                updateLlm(id, { status: "streaming", text: partial });
+              }
+            },
+          });
+          if (gen === generation.current && mounted.current) {
+            updateLlm(id, { status: "done", text: full });
+          }
+        } catch {
+          if (gen === generation.current && mounted.current) updateLlm(id, { status: "error" });
+        } finally {
+          if (llmAbort.current === controller) llmAbort.current = null;
+          if (gen === generation.current) llmBusy.current = false;
+        }
+      })();
+      return true;
+    },
+    [locale, messages, updateLlm],
+  );
+
+  /** Interrompe a geração local em andamento (o texto parcial é mantido). */
+  const stopLlm = useCallback(() => llmAbort.current?.abort(), []);
+
   /** Repete a pergunta de uma mensagem com erro (mesma bolha, sem duplicar). */
   const retry = useCallback(
     (assistantId: string) => {
@@ -170,6 +303,9 @@ export function useAsk({ locale, fetchImpl, timeoutMs }: UseAskOptions) {
   const reset = useCallback(() => {
     generation.current += 1;
     busy.current = false;
+    llmAbort.current?.abort();
+    llmAbort.current = null;
+    llmBusy.current = false;
     setMessages([]);
   }, []);
 
@@ -181,6 +317,11 @@ export function useAsk({ locale, fetchImpl, timeoutMs }: UseAskOptions) {
     exhausted,
     canAsk,
     ask,
+    askLlm,
+    stopLlm,
+    llmAvailable,
+    canAskLlm,
+    llmGenerating,
     retry,
     reset,
     refreshLimits,
