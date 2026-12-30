@@ -1,0 +1,31 @@
+{
+  "Metadata": {
+    "title": "perguntAI",
+    "description": "Ask anything and get an overview with web sources. Open, free and no sign-up."
+  },
+  "Home": {
+    "title": "perguntAI",
+    "subtitle": "Ask anything. Answers come with web sources.",
+    "emptyHint": "Your conversation will show up here."
+  },
+  "Chat": {
+    "inputLabel": "Your question",
+    "inputPlaceholder": "Ask anything...",
+    "send": "Send",
+    "limitNotice": "You can ask 5 questions every 3 hours (free plan)."
+  },
+  "Header": {
+    "language": "Language",
+    "languageNames": {
+      "pt-BR": "Português (Brasil)",
+      "en": "English"
+    }
+  },
+  "Footer": {
+    "text": "perguntAI is open source (MIT). Answers may contain mistakes: check the sources."
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "back": "Back to home"
+  }
+}

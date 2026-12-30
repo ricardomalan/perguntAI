@@ -1,0 +1,31 @@
+{
+  "Metadata": {
+    "title": "perguntAI",
+    "description": "Pergunte qualquer coisa e receba uma visão geral com fontes da web. Aberto, gratuito e sem cadastro."
+  },
+  "Home": {
+    "title": "perguntAI",
+    "subtitle": "Pergunte qualquer coisa. A resposta vem com fontes da web.",
+    "emptyHint": "Sua conversa aparecerá aqui."
+  },
+  "Chat": {
+    "inputLabel": "Sua pergunta",
+    "inputPlaceholder": "Pergunte alguma coisa...",
+    "send": "Enviar",
+    "limitNotice": "Você pode fazer 5 perguntas a cada 3 horas (plano gratuito)."
+  },
+  "Header": {
+    "language": "Idioma",
+    "languageNames": {
+      "pt-BR": "Português (Brasil)",
+      "en": "English"
+    }
+  },
+  "Footer": {
+    "text": "perguntAI é de código aberto (MIT). As respostas podem conter erros: confira as fontes."
+  },
+  "NotFound": {
+    "title": "Página não encontrada",
+    "back": "Voltar ao início"
+  }
+}
