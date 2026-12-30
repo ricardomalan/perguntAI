@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Globe, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   useId,
@@ -21,12 +21,28 @@ type Props = {
   exhausted: boolean;
   /** Id do elemento que explica os limites (aria-describedby). */
   describedBy?: string;
+  /** Modo da próxima pergunta: busca na web (gasta 1) ou IA do navegador (grátis). */
+  mode?: ComposerMode;
+  onModeChange?: (mode: ComposerMode) => void;
+  /** Mostra o alternador de modo (IA pronta + há resposta da web na conversa). */
+  showModeToggle?: boolean;
 };
+
+export type ComposerMode = "web" | "llm";
 
 const MAX_HEIGHT_PX = 160;
 
-export function Composer({ onSubmit, canSend, exhausted, describedBy }: Props) {
+export function Composer({
+  onSubmit,
+  canSend,
+  exhausted,
+  describedBy,
+  mode = "web",
+  onModeChange,
+  showModeToggle = false,
+}: Props) {
   const t = useTranslations("Chat");
+  const modeName = useId();
   const [value, setValue] = useState("");
   const ref = useRef<HTMLTextAreaElement>(null);
   const counterId = useId();
@@ -62,8 +78,41 @@ export function Composer({ onSubmit, canSend, exhausted, describedBy }: Props) {
 
   const nearLimit = value.length >= QUESTION_MAX_LENGTH * 0.9;
 
+  const aiMode = showModeToggle && mode === "llm";
+
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-1">
+      {showModeToggle && (
+        <fieldset className="flex flex-wrap gap-2 px-1 pb-1">
+          <legend className="sr-only">{t("modeLabel")}</legend>
+          {(
+            [
+              ["web", Globe, t("modeWeb")],
+              ["llm", Sparkles, t("modeAi")],
+            ] as const
+          ).map(([value, Icon, label]) => (
+            <label
+              key={value}
+              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent ${
+                mode === value
+                  ? "border-accent bg-accent text-accent-foreground"
+                  : "border-border hover:bg-surface"
+              }`}
+            >
+              <input
+                type="radio"
+                name={modeName}
+                value={value}
+                checked={mode === value}
+                onChange={() => onModeChange?.(value)}
+                className="sr-only"
+              />
+              <Icon aria-hidden="true" className="size-3.5" />
+              {label}
+            </label>
+          ))}
+        </fieldset>
+      )}
       <div className="flex items-end gap-2 rounded-3xl border border-border bg-surface px-4 py-2 shadow-sm focus-within:ring-2 focus-within:ring-accent">
         <label htmlFor="question" className="sr-only">
           {t("inputLabel")}
@@ -78,7 +127,13 @@ export function Composer({ onSubmit, canSend, exhausted, describedBy }: Props) {
           disabled={exhausted}
           onChange={(e) => setValue(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={exhausted ? t("inputPlaceholderExhausted") : t("inputPlaceholder")}
+          placeholder={
+            exhausted
+              ? t("inputPlaceholderExhausted")
+              : aiMode
+                ? t("inputPlaceholderAi")
+                : t("inputPlaceholder")
+          }
           aria-describedby={[describedBy, counterId].filter(Boolean).join(" ")}
           enterKeyHint="send"
           className="max-h-40 min-h-10 flex-1 resize-none bg-transparent py-2 text-base outline-none placeholder:text-muted disabled:cursor-not-allowed disabled:opacity-60"

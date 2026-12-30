@@ -1,14 +1,15 @@
 import { useTranslations } from "next-intl";
 import type { ChatMessage } from "@/lib/client/use-ask";
-import { AssistantMessage } from "./assistant-message";
-import { AssistantEnhancements } from "./enhancements";
+import { AssistantItem } from "./assistant-item";
+import { LlmMessage } from "./llm-message";
 
 type Props = {
   messages: ChatMessage[];
   onRetry: (assistantId: string) => void;
+  onStopLlm: () => void;
 };
 
-export function MessageList({ messages, onRetry }: Props) {
+export function MessageList({ messages, onRetry, onStopLlm }: Props) {
   const t = useTranslations("Chat");
   const lastId = messages.at(-1)?.id;
 
@@ -23,15 +24,12 @@ export function MessageList({ messages, onRetry }: Props) {
                 {message.content}
               </p>
             </div>
+          ) : message.role === "llm" ? (
+            <LlmMessage message={message} onStop={onStopLlm} />
           ) : (
-            <AssistantMessage
+            <AssistantItem
               message={message}
               onRetry={message.id === lastId ? () => onRetry(message.id) : undefined}
-              enhancement={
-                message.status === "done" ? (
-                  <AssistantEnhancements message={message} />
-                ) : undefined
-              }
             />
           )}
         </li>

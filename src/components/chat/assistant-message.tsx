@@ -17,19 +17,36 @@ export type AssistantMessageProps = {
    * (`./enhancements.tsx`), usado por `MessageList`.
    */
   enhancement?: ReactNode;
+  /**
+   * Tradução da visão geral e dos snippets (mesma ordem de `response.sources`).
+   * Quando presente, substitui o texto original na tela; o original segue em `message`.
+   */
+  translated?: { answer: string | null; snippets: string[] };
 };
 
 export function AssistantMessage({
   message,
   onRetry,
   enhancement,
+  translated,
 }: AssistantMessageProps) {
   const t = useTranslations("Chat");
   const a = useTranslations("Answer");
   const e = useTranslations("Errors");
   const locale = useLocale();
 
-  const { response, error } = message;
+  const { error } = message;
+  const response =
+    message.response && translated
+      ? {
+          ...message.response,
+          answer: translated.answer ?? message.response.answer,
+          sources: message.response.sources.map((source, i) => ({
+            ...source,
+            snippet: translated.snippets[i] || source.snippet,
+          })),
+        }
+      : message.response;
   const hasSources = (response?.sources.length ?? 0) > 0;
 
   let body: ReactNode;

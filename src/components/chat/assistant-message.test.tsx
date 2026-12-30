@@ -16,7 +16,15 @@ const base: Msg = {
   response: responseFixture(),
 };
 
-function render(message: Msg, opts: { locale?: "pt-BR" | "en"; onRetry?: () => void; enhancement?: string } = {}) {
+function render(
+  message: Msg,
+  opts: {
+    locale?: "pt-BR" | "en";
+    onRetry?: () => void;
+    enhancement?: string;
+    translated?: { answer: string | null; snippets: string[] };
+  } = {},
+) {
   const locale = opts.locale ?? "pt-BR";
   return renderToStaticMarkup(
     <NextIntlClientProvider locale={locale} messages={locale === "en" ? en : ptBR}>
@@ -24,6 +32,7 @@ function render(message: Msg, opts: { locale?: "pt-BR" | "en"; onRetry?: () => v
         message={message}
         onRetry={opts.onRetry}
         enhancement={opts.enhancement}
+        translated={opts.translated}
       />
     </NextIntlClientProvider>,
   );
@@ -68,6 +77,26 @@ describe("AssistantMessage", () => {
 
   it("renderiza o slot de extensão da Fase 4", () => {
     expect(render(base, { enhancement: "SLOT-FASE-4" })).toContain("SLOT-FASE-4");
+  });
+
+  it("tradução substitui a visão geral e os snippets; o título e a URL ficam", () => {
+    const html = render(base, {
+      translated: { answer: "Overview (translated)", snippets: ["snippet traduzido"] },
+    });
+    expect(html).toContain("Overview (translated)");
+    expect(html).toContain("snippet traduzido");
+    expect(html).not.toContain("trecho");
+    expect(html).toContain("Exemplo");
+    expect(html).toContain('href="https://www.example.com/a"');
+  });
+
+  it("texto traduzido nunca vira HTML", () => {
+    const html = render(base, {
+      translated: { answer: '<img src=x onerror="alert(1)"> **ok**', snippets: ["<script>x</script>"] },
+    });
+    expect(html).not.toContain("<img");
+    expect(html).not.toContain("<script>");
+    expect(html).toContain("<strong>ok</strong>");
   });
 
   it("erro retryable mostra 'Tentar novamente'; rate_limited não", () => {
