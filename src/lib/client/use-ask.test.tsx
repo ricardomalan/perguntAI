@@ -266,4 +266,98 @@ describe("useAsk", () => {
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect((result.current.messages[1] as { animate?: boolean }).animate).toBe(false);
   });
+  describe("respostas prontas", () => {
+    it("intent canned não chama /api/ask, não altera limites e responde na hora", async () => {
+      const f = mockFetch({ limits: limitsFixture({ remaining: 4 }) });
+      const { result } = setup(f);
+      await waitFor(() => expect(result.current.limits?.remaining).toBe(4));
+      const callsBefore = f.mock.calls.length;
+      const limitsBefore = result.current.limits;
+
+      act(() => {
+        expect(result.current.ask("  Olá!  ")).toBe(true);
+      });
+
+      expect(f.mock.calls.length).toBe(callsBefore);
+      expect(f.mock.calls.some(([u]) => u === "/api/ask")).toBe(false);
+      expect(result.current.limits).toBe(limitsBefore);
+      expect(result.current.loading).toBe(false);
+      const [user, canned] = result.current.messages;
+      expect(user).toMatchObject({ role: "user", content: "Olá!" });
+      expect(canned).toMatchObject({
+        role: "canned",
+        intent: "greeting",
+        status: "done",
+        animate: true,
+        locale: "pt-BR",
+      });
+
+      act(() => result.current.finishAnimation(canned!.id));
+      expect(result.current.messages[1]).toMatchObject({ role: "canned", animate: false });
+    });
+
+    it("não segura nem bloqueia a próxima pergunta de verdade", async () => {
+      const f = mockFetch({});
+      const { result } = setup(f);
+      await waitFor(() => expect(result.current.limits).not.toBeNull());
+      act(() => {
+        result.current.ask("quem é você?");
+      });
+      act(() => {
+        expect(result.current.ask("qual a capital da França?")).toBe(true);
+      });
+      await waitFor(() => expect(result.current.loading).toBe(false));
+      expect(f.mock.calls.filter(([u]) => u === "/api/ask")).toHaveLength(1);
+      expect(result.current.messages.map((m) => m.role)).toEqual([
+        "user",
+        "canned",
+        "user",
+        "assistant",
+      ]);
+    });
+
+    it("mensagem não-canned (saudação + assunto) segue o fluxo normal", async () => {
+      const f = mockFetch({});
+      const { result } = setup(f);
+      await waitFor(() => expect(result.current.limits).not.toBeNull());
+      act(() => {
+        result.current.ask("oi, qual a capital da França?");
+      });
+      await waitFor(() => expect(result.current.loading).toBe(false));
+      const askCall = f.mock.calls.find(([u]) => u === "/api/ask");
+      expect(JSON.parse(askCall![1]!.body as string).question).toBe(
+        "oi, qual a capital da França?",
+      );
+      expect(result.current.messages[1]).toMatchObject({ role: "assistant", status: "done" });
+    });
+
+    it("respostas prontas não entram no histórico do LLM", async () => {
+      const f = mockFetch({});
+      const generate = vi.fn(async (_m: unknown, o: { onToken: (t: string) => void }) => {
+        o.onToken("ok");
+        return "ok";
+      });
+      const { result } = renderHook(() =>
+        useAsk({
+          locale: "pt-BR",
+          fetchImpl: f as unknown as typeof fetch,
+          llm: { ready: true, generate: generate as never },
+        }),
+      );
+      await waitFor(() => expect(result.current.limits).not.toBeNull());
+      act(() => {
+        result.current.ask("ajuda");
+      });
+      act(() => {
+        result.current.ask("o que é x?");
+      });
+      await waitFor(() => expect(result.current.llmAvailable).toBe(true));
+      act(() => {
+        result.current.askLlm("e mais?");
+      });
+      await waitFor(() => expect(generate).toHaveBeenCalled());
+      const prompt = JSON.stringify(generate.mock.calls[0]![0]);
+      expect(prompt).not.toContain("Resposta do perguntAI");
+    });
+  });
 });

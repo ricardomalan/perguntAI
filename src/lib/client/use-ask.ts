@@ -9,6 +9,7 @@ import {
   type AskClientErrorCode,
   type ClientOptions,
 } from "./ask-client";
+import { detectCannedIntent, type CannedIntent } from "./canned";
 import { isExhausted } from "./limits-format";
 import {
   buildFollowUpMessages,
@@ -50,7 +51,21 @@ export type LlmMessage = {
   sources: AskSource[];
 };
 
-export type ChatMessage = UserMessage | AssistantMessage | LlmMessage;
+/**
+ * Resposta pronta sobre o próprio perguntAI (saudação, "como funciona"...). Não passa
+ * por `/api/ask` nem mexe nos limites; o texto vem do i18n na hora de renderizar.
+ */
+export type CannedMessage = {
+  id: string;
+  role: "canned";
+  intent: CannedIntent;
+  locale: AskLocale;
+  status: "done";
+  /** Igual a `AssistantMessage.animate`: efeito de escrita só na mensagem recém-criada. */
+  animate?: boolean;
+};
+
+export type ChatMessage = UserMessage | AssistantMessage | LlmMessage | CannedMessage;
 
 /** O que o hook precisa do LLM local (o `LlmProvider` implementa; nos testes, um mock). */
 export type LlmGenerator = {
@@ -81,6 +96,7 @@ function toHistory(messages: ChatMessage[]): HistoryTurn[] {
       const answer = m.status === "done" ? m.response?.answer : null;
       return answer ? [{ role: "assistant", content: answer }] : [];
     }
+    if (m.role === "canned") return [];
     return m.status === "done" && m.text ? [{ role: "assistant", content: m.text }] : [];
   });
 }
@@ -195,7 +211,21 @@ export function useAsk({ locale, fetchImpl, timeoutMs, llm }: UseAskOptions) {
   const ask = useCallback(
     (question: string): boolean => {
       const text = question.trim();
-      if (!text || busy.current || isExhausted(limits)) return false;
+      if (!text || busy.current) return false;
+
+      // Respostas prontas ("oi", "como funciona"...): sem rede, sem gastar pergunta.
+      const intent = detectCannedIntent(text);
+      if (intent) {
+        const n = ++counter.current;
+        setMessages((prev) => [
+          ...prev,
+          { id: `u${n}`, role: "user", content: text },
+          { id: `c${n}`, role: "canned", intent, locale, status: "done", animate: true },
+        ]);
+        return true;
+      }
+
+      if (isExhausted(limits)) return false;
       const n = ++counter.current;
       const assistantId = `a${n}`;
       busy.current = true;
@@ -314,7 +344,7 @@ export function useAsk({ locale, fetchImpl, timeoutMs, llm }: UseAskOptions) {
   const finishAnimation = useCallback((assistantId: string) => {
     setMessages((prev) =>
       prev.map((m) =>
-        m.id === assistantId && m.role === "assistant" && m.animate
+        m.id === assistantId && (m.role === "assistant" || m.role === "canned") && m.animate
           ? { ...m, animate: false }
           : m,
       ),
