@@ -6,7 +6,6 @@ import type { LlmMessage as LlmMessageState } from "@/lib/client/use-ask";
 import { Markdown } from "./markdown";
 import { SourcesList } from "./sources-list";
 
-/** Resposta da IA do navegador a uma pergunta de continuação (grátis, sem busca). */
 export function LlmMessage({
   message,
   onStop,

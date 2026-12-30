@@ -12,7 +12,6 @@ type Props = {
   onNewConversation: () => void;
 };
 
-/** Indicador sempre visível perto do input: perguntas restantes e horário de renovação. */
 export function LimitsBanner({
   limits,
   dailyCapReached,

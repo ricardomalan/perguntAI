@@ -20,7 +20,6 @@ export type AssistantMessageProps = {
    * (`./enhancements.tsx`), usado por `MessageList`.
    */
   enhancement?: ReactNode;
-  /** Chamado quando o efeito de escrita termina (ou é pulado/dispensado). */
   onTypingDone?: () => void;
   /**
    * Tradução da visão geral e dos snippets (mesma ordem de `response.sources`).
@@ -63,7 +62,6 @@ export function AssistantMessage({
   const hasSources = (response?.sources.length ?? 0) > 0;
   const answer = response?.answer ?? "";
 
-  // Efeito de escrita só para respostas recém-chegadas (`message.animate`).
   const typing = useTypewriter({
     text: answer,
     active: message.animate === true && message.status === "done" && answer !== "" && !holding,

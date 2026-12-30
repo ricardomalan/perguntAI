@@ -20,7 +20,6 @@ type Props = {
   canSend: boolean;
   /** true quando sem perguntas restantes (desabilita o textarea). */
   exhausted: boolean;
-  /** Id do elemento que explica os limites (aria-describedby). */
   describedBy?: string;
   /** Modo da próxima pergunta: busca na web (gasta 1) ou IA do navegador (grátis). */
   mode?: ComposerMode;
@@ -48,7 +47,6 @@ export function Composer({
   const ref = useRef<HTMLTextAreaElement>(null);
   const counterId = useId();
 
-  // Auto-resize: mede o conteúdo e limita a altura.
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;

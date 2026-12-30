@@ -38,7 +38,6 @@ function ChatView() {
   const contentRef = useRef<HTMLDivElement>(null);
   const bannerId = useId();
 
-  // Auto-scroll: início da resposta visível; acompanha a escrita só se estiver perto do fim.
   useChatScroll(scrollRef, contentRef, chat.messages);
 
   const empty = chat.messages.length === 0;

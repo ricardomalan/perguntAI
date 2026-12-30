@@ -9,7 +9,6 @@ import { AssistantEnhancements } from "./enhancements";
 
 const EMPTY_SOURCES: never[] = [];
 
-/** Uma resposta da web com seus extras: tradução e "Resposta com IA no navegador". */
 export function AssistantItem({
   message,
   onRetry,

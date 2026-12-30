@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { useLlm } from "@/lib/client/llm/llm-provider";
 
-/** Barra de progresso do download/inicialização da IA (visível perto do composer). */
 export function LlmProgress() {
   const t = useTranslations("Llm");
   const { status, progress, cancel } = useLlm();
