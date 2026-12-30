@@ -27,7 +27,9 @@
     "inputPlaceholderAi": "Pergunte à IA sobre esta conversa...",
     "modeLabel": "Como responder a próxima pergunta",
     "modeWeb": "Pesquisar na web (gasta 1 pergunta)",
-    "modeAi": "Perguntar à IA sobre esta conversa (grátis)"
+    "modeAi": "Perguntar à IA sobre esta conversa (grátis)",
+    "skipTyping": "Pular",
+    "skipTypingLabel": "Mostrar a resposta completa agora"
   },
   "Answer": {
     "overview": "Visão geral",
@@ -36,7 +38,10 @@
     "cachedHint": "Resposta salva de uma busca recente",
     "noSummary": "Não gerei um resumo, veja as fontes.",
     "noResults": "Não encontrei resultados.",
-    "opensInNewTab": "abre em nova aba"
+    "opensInNewTab": "abre em nova aba",
+    "showDetails": "Ver detalhes",
+    "hideDetails": "Ocultar detalhes",
+    "sourceLabel": "Fonte {n}: {title} ({domain}), abre em nova aba"
   },
   "Llm": {
     "button": "Resposta com IA no navegador",

@@ -27,7 +27,9 @@
     "inputPlaceholderAi": "Ask the AI about this conversation...",
     "modeLabel": "How to answer the next question",
     "modeWeb": "Search the web (uses 1 question)",
-    "modeAi": "Ask the AI about this conversation (free)"
+    "modeAi": "Ask the AI about this conversation (free)",
+    "skipTyping": "Skip",
+    "skipTypingLabel": "Show the full answer now"
   },
   "Answer": {
     "overview": "Overview",
@@ -36,7 +38,10 @@
     "cachedHint": "Saved answer from a recent search",
     "noSummary": "I couldn't generate a summary, see the sources.",
     "noResults": "I found no results.",
-    "opensInNewTab": "opens in a new tab"
+    "opensInNewTab": "opens in a new tab",
+    "showDetails": "Show details",
+    "hideDetails": "Hide details",
+    "sourceLabel": "Source {n}: {title} ({domain}), opens in a new tab"
   },
   "Llm": {
     "button": "In-browser AI answer",
