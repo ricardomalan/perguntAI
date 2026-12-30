@@ -56,7 +56,7 @@ Scripts: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
 ## Respostas prontas
 
-Perguntas sobre o próprio perguntAI não precisam de busca na web: "oi", "quem é você?", "o que você pode responder?", "como funciona?", "ajuda", "obrigado" (e equivalentes em inglês) recebem uma resposta pronta (texto i18n em `messages/*.json`, chave `Canned`), **sem chamar `/api/ask`, sem gastar pergunta** e sem rede. A resposta explica o que o app faz, o limite gratuito (números vindos da API), a IA no navegador, a tradução e dicas de boas perguntas, e exibe o selo "Resposta do perguntAI (não gasta perguntas)".
+Perguntas sobre o próprio perguntAI não precisam de busca na web: "oi", "quem é você?", "quem criou você?", "o que você pode responder?", "como funciona?", "ajuda", "obrigado" (e equivalentes em inglês) recebem uma resposta pronta (texto i18n em `messages/*.json`, chave `Canned`), **sem chamar `/api/ask`, sem gastar pergunta** e sem rede. A resposta explica o que o app faz, o limite gratuito (números vindos da API), a IA no navegador, a tradução e dicas de boas perguntas, e exibe o selo "Resposta do perguntAI (não gasta perguntas)".
 
 A detecção (`src/lib/client/canned/`) é conservadora: a mensagem inteira, normalizada (minúsculas, sem acento nem pontuação), precisa ser só a frase. "oi, qual a capital da França?" ou "como funciona a fotossíntese?" continuam indo para a busca. Só vale no modo web (no modo IA a pergunta vai ao LLM local).
 
