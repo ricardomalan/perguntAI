@@ -38,7 +38,7 @@ export function resolveSalt(configured: string | undefined): string {
   return processSalt;
 }
 
-/** sha256(salt + ip) em hex. O IP em claro nunca é armazenado nem logado. */
+/** O IP em claro nunca é armazenado nem logado. */
 export function hashIp(ip: string, salt: string): string {
   return createHash("sha256").update(`${salt}${ip}`).digest("hex");
 }

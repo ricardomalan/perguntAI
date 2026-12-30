@@ -1,8 +1,7 @@
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
 
-// Next 16: "middleware.ts" foi renomeado para "proxy.ts". Faz a detecção de idioma
-// (Accept-Language) e o roteamento por prefixo /[locale].
+// Next 16: "middleware.ts" foi renomeado para "proxy.ts".
 export default createMiddleware(routing);
 
 export const config = {

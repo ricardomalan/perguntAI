@@ -7,7 +7,6 @@ export type StoreEntry = { name: string; store: AskStore };
 export type FailoverOptions = {
   timeoutMs?: number;
   cooldownMs?: number;
-  /** Relógio do breaker (ms). Padrão: Date.now. */
   clock?: () => number;
   /** Chamado em cada transição do breaker (padrão: console, sem segredos/IPs). */
   log?: (message: string) => void;
@@ -78,7 +77,6 @@ export class FailoverStore {
     return new ScopedStore(this);
   }
 
-  /** O store pode ser tentado agora? (closed, ou half-open sem outro teste em andamento) */
   private canTry(i: number): boolean {
     const b = this.breakers[i];
     if (b.downUntil === 0) return true;
@@ -126,7 +124,6 @@ export class FailoverStore {
     }
   }
 
-  /** Executa `op` no primeiro store que responder. Devolve também qual atendeu. */
   async run<T>(
     op: (store: AskStore) => Promise<T>,
   ): Promise<{ value: T; index: number }> {
@@ -142,7 +139,6 @@ export class FailoverStore {
       }
     }
     if (!tried) {
-      // Todos "indisponíveis": última chance, ignora o breaker e tenta em ordem.
       for (let i = 0; i < this.entries.length; i++) {
         try {
           return { value: await this.attempt(i, op), index: i };
@@ -154,7 +150,6 @@ export class FailoverStore {
     throw lastError ?? new Error("No store available");
   }
 
-  /** Executa `op` num store específico (sem failover): usado no refund. */
   runOn<T>(index: number, op: (store: AskStore) => Promise<T>): Promise<T> {
     return this.attempt(index, op);
   }
@@ -181,7 +176,6 @@ export class ScopedStore implements AskStore {
 
   constructor(private router: FailoverStore) {}
 
-  /** Nomes dos stores que atenderam esta requisição (para o header de debug em dev). */
   get servedBy(): string {
     return [...this.served].join(",");
   }
@@ -213,7 +207,6 @@ export class ScopedStore implements AskStore {
 
   async refundRate(ipHash: string): Promise<void> {
     if (this.consumedOn === null) {
-      // Nada consumido nesta requisição: não há o que devolver.
       return;
     }
     const index = this.consumedOn;

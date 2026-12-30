@@ -13,11 +13,6 @@ export type DailyResult = {
   count: number;
 };
 
-/**
- * Armazenamento de rate limit, cache e contador diário. Implementações: memória
- * (dev / último recurso), Supabase (funções SQL atômicas) e Upstash Redis (scripts
- * Lua atômicos). Em produção elas ficam atrás de um `FailoverStore` (router.ts).
- */
 export interface AskStore {
   /** Só diagnóstico (header de debug em dev): store(s) que atenderam a requisição. */
   readonly servedBy?: string;
@@ -29,7 +24,6 @@ export interface AskStore {
     windowMs: number,
     now: Date,
   ): Promise<RateResult>;
-  /** Mesma conta, sem registrar. */
   peekRate(
     ipHash: string,
     max: number,

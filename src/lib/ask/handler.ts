@@ -35,7 +35,6 @@ function toResponse(outcome: AskOutcome, debug: Record<string, string>): Respons
   return json(outcome.body, outcome.status, { ...extra, ...debug });
 }
 
-/** Monta as dependências reais a partir do ambiente e da requisição. */
 async function buildDeps(req: Request): Promise<AskDeps> {
   const env = getServerEnv();
   const ip = getClientIp(req.headers);
@@ -55,7 +54,6 @@ async function buildDeps(req: Request): Promise<AskDeps> {
   };
 }
 
-/** `POST /api/ask`. `deps` permite injetar mocks nos testes. */
 export async function handleAskRequest(
   req: Request,
   deps?: AskDeps,
@@ -75,7 +73,6 @@ export async function handleAskRequest(
   }
 }
 
-/** `GET /api/ask/limits` (não consome). */
 export async function handleLimitsRequest(
   req: Request,
   deps?: AskDeps,

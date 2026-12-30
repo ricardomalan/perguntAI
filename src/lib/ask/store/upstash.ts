@@ -65,7 +65,6 @@ const cachePayloadSchema = z.object({
   sources: z.array(z.object({ title: z.string(), url: z.string(), snippet: z.string() })),
 });
 
-/** Subconjunto do cliente `@upstash/redis` que usamos (facilita os mocks). */
 export interface RedisLike {
   eval(script: string, keys: string[], args: (string | number)[]): Promise<unknown>;
   zpopmax(key: string, count: number): Promise<unknown>;

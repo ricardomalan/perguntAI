@@ -88,7 +88,6 @@ export class MemoryStore implements AskStore {
   async incrDaily(cap: number, now: Date): Promise<DailyResult> {
     const day = utcDay(now);
     const count = this.daily.get(day) ?? 0;
-    // Mantém só o dia atual.
     for (const d of this.daily.keys()) if (d !== day) this.daily.delete(d);
     if (count >= cap) return { allowed: false, count };
     this.daily.set(day, count + 1);

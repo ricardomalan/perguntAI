@@ -20,7 +20,6 @@ function createStore(kind: StoreKind, env: ServerEnv): AskStore {
   return new MemoryStore();
 }
 
-/** Monta a cadeia (com failover) conforme `ASK_STORE` e as credenciais presentes. */
 export function buildRouter(env: ServerEnv): FailoverStore {
   const { kinds, warnings } = selectStores(env);
   for (const w of warnings) console.error(w);

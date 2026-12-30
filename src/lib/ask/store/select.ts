@@ -3,9 +3,7 @@ import { hasSupabase, hasUpstash, type ServerEnv } from "@/lib/env";
 export type StoreKind = "supabase" | "upstash" | "memory";
 
 export type StoreSelection = {
-  /** Ordem de preferência (o primeiro é o primário; os demais são failover). */
   kinds: StoreKind[];
-  /** Avisos (sem segredos) para logar na montagem. */
   warnings: string[];
 };
 

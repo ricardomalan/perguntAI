@@ -5,7 +5,6 @@ import type { AskCachePayload, AskLocale } from "./types";
 
 export const TAVILY_TIMEOUT_SECONDS = 15;
 
-/** Idioma preferido (ISO 639-1) enviado ao Tavily conforme o idioma da UI. */
 const TAVILY_LANGUAGE: Record<AskLocale, string> = {
   "pt-BR": "pt",
   en: "en",

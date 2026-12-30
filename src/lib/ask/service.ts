@@ -73,7 +73,6 @@ function fail(
   };
 }
 
-/** Consulta os limites atuais sem consumir. */
 export async function getLimits(deps: AskDeps): Promise<AskLimits> {
   const { store, config, now } = deps;
   if (config.bypass) return buildLimits(config, null);

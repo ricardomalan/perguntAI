@@ -11,7 +11,6 @@ function truncate(text: string, max: number): string {
   return `${clean.slice(0, max - 1).trimEnd()}…`;
 }
 
-/** Aceita somente URLs http/https absolutas; devolve a forma canônica. */
 export function safeHttpUrl(raw: unknown): string | null {
   if (typeof raw !== "string" || raw.length > MAX_URL_LENGTH) return null;
   try {
@@ -49,7 +48,6 @@ export function sanitizeSources(results: unknown): AskSource[] {
   return out;
 }
 
-/** Limpa a visão geral (string não vazia, tamanho limitado) ou devolve null. */
 export function sanitizeAnswer(answer: unknown): string | null {
   if (typeof answer !== "string") return null;
   const clean = answer.trim();

@@ -98,7 +98,6 @@ describe("FailoverStore", () => {
     expect(secondary.calls).toBe(2);
     expect(logs.some((l) => l.includes("recovered"))).toBe(true);
 
-    // Fechado de novo: continua no primário.
     await router.forRequest().getDaily(NOW);
     expect(primary.calls).toBe(3);
   });
@@ -108,7 +107,7 @@ describe("FailoverStore", () => {
     primary.mode = "down";
     await router.forRequest().getDaily(NOW);
     vi.advanceTimersByTime(60_001);
-    await router.forRequest().getDaily(NOW); // teste falha
+    await router.forRequest().getDaily(NOW);
     expect(primary.calls).toBe(2);
     vi.advanceTimersByTime(30_000);
     await router.forRequest().getDaily(NOW);
@@ -219,10 +218,10 @@ describe("FailoverStore", () => {
     it("requisições concorrentes não misturam o store consumidor", async () => {
       const { primary, secondary, router } = setup();
       const a = router.forRequest();
-      await a.consumeRate("va", 5, 3 * HOUR, NOW); // primário
+      await a.consumeRate("va", 5, 3 * HOUR, NOW);
       primary.mode = "down";
       const b = router.forRequest();
-      await b.consumeRate("vb", 5, 3 * HOUR, NOW); // secundário
+      await b.consumeRate("vb", 5, 3 * HOUR, NOW);
       primary.mode = "ok";
       vi.advanceTimersByTime(61_000);
       await b.refundRate("vb");

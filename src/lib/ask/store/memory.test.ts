@@ -54,7 +54,7 @@ describe("MemoryStore rate limit", () => {
     await s.consumeRate("a", 5, WINDOW, new Date());
     await s.refundRate("a");
     expect((await s.peekRate("a", 5, WINDOW, new Date())).remaining).toBe(5);
-    await s.refundRate("a"); // sem hits: não quebra
+    await s.refundRate("a");
   });
 });
 

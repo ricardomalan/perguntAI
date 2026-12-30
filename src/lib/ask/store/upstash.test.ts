@@ -154,9 +154,9 @@ describe("UpstashStore: rate limit (scripts Lua reais)", () => {
     await store.refundRate("v");
     const p = await store.peekRate("v", 5, WINDOW, new Date(T0 + 2000));
     expect(p.remaining).toBe(4);
-    expect(p.resetAt?.getTime()).toBe(T0 + WINDOW); // o mais antigo ficou
+    expect(p.resetAt?.getTime()).toBe(T0 + WINDOW);
     await store.refundRate("v");
-    await store.refundRate("v"); // sem hits: não quebra
+    await store.refundRate("v");
     expect((await store.peekRate("v", 5, WINDOW, new Date(T0))).remaining).toBe(5);
   });
 

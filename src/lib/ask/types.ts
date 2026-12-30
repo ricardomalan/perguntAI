@@ -21,9 +21,7 @@ export type AskSource = {
 };
 
 export type AskLimits = {
-  /** Máximo de perguntas por janela. */
   max: number;
-  /** Perguntas restantes na janela atual. */
   remaining: number;
   /** ISO 8601: quando a pergunta mais antiga da janela expira (null = sem uso). */
   resetAt: string | null;
@@ -33,9 +31,7 @@ export type AskLimits = {
 };
 
 export type AskResponse = {
-  /** Visão geral do Tavily (`include_answer`). */
   answer: string | null;
-  /** Até 5 fontes (somente http/https). */
   sources: AskSource[];
   cached: boolean;
   limits: AskLimits;
@@ -61,7 +57,6 @@ export type AskErrorBody = {
 
 export type AskLimitsResponse = { limits: AskLimits };
 
-/** Payload guardado no cache (somente o conteúdo, sem dados do usuário). */
 export type AskCachePayload = {
   answer: string | null;
   sources: AskSource[];

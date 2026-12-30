@@ -22,13 +22,11 @@ export type ParseResult =
   | { ok: true; data: AskRequest }
   | { ok: false };
 
-/** Valida um valor já decodificado de JSON. */
 export function parseAskRequest(input: unknown): ParseResult {
   const result = askRequestSchema.safeParse(input);
   return result.success ? { ok: true, data: result.data } : { ok: false };
 }
 
-/** Lê e valida o corpo de um Request (limite de tamanho, JSON válido, schema). */
 export async function readAskRequest(req: Request): Promise<ParseResult> {
   const declared = Number(req.headers.get("content-length") ?? "0");
   if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) return { ok: false };
