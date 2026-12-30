@@ -29,14 +29,38 @@ const positiveInt = (fallback: number) =>
     z.coerce.number().int().positive().default(fallback),
   );
 
+export const ASK_STORE_MODES = ["auto", "supabase", "upstash", "memory"] as const;
+export type AskStoreMode = (typeof ASK_STORE_MODES)[number];
+
+/**
+ * Valor inválido (typo) NÃO derruba o site: loga só o nome da variável e usa `auto`.
+ */
+const askStoreMode = z
+  .preprocess(
+    (v) => (typeof v === "string" ? v.trim().toLowerCase() || undefined : v),
+    z.enum(ASK_STORE_MODES).default("auto"),
+  )
+  .catch(() => {
+    console.error('[perguntAI] Invalid ASK_STORE (use auto|supabase|upstash|memory); using "auto"');
+    return "auto" as const;
+  });
+
 export const serverEnvSchema = z.object({
   // SECRETAS
   TAVILY_API_KEY: optionalString,
   SUPABASE_SERVICE_ROLE_KEY: optionalString,
   IP_HASH_SALT: optionalString,
+  // Upstash Redis (SECRETO o token). Aceita os dois pares de nomes: o do painel da
+  // Upstash (UPSTASH_REDIS_REST_*) e o criado pela integração da Vercel (KV_REST_API_*).
+  UPSTASH_REDIS_REST_URL: optionalUrl,
+  UPSTASH_REDIS_REST_TOKEN: optionalString,
+  KV_REST_API_URL: optionalUrl,
+  KV_REST_API_TOKEN: optionalString,
   // Públicas (por design), mas validadas aqui também.
   NEXT_PUBLIC_SUPABASE_URL: optionalUrl,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: optionalString,
+  // Qual store usa (auto = Supabase -> Upstash -> memória, com failover)
+  ASK_STORE: askStoreMode,
   // Limites
   DAILY_SEARCH_CAP: positiveInt(30),
   RATE_LIMIT_MAX: positiveInt(5),
@@ -83,4 +107,17 @@ export function hasSupabase(env: ServerEnv = getServerEnv()): boolean {
   return Boolean(
     env.NEXT_PUBLIC_SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY,
   );
+}
+
+/** Credenciais do Upstash: UPSTASH_REDIS_REST_* tem prioridade sobre KV_REST_API_*. */
+export function getUpstashCredentials(
+  env: ServerEnv = getServerEnv(),
+): { url: string; token: string } | null {
+  const url = env.UPSTASH_REDIS_REST_URL ?? env.KV_REST_API_URL;
+  const token = env.UPSTASH_REDIS_REST_TOKEN ?? env.KV_REST_API_TOKEN;
+  return url && token ? { url, token } : null;
+}
+
+export function hasUpstash(env: ServerEnv = getServerEnv()): boolean {
+  return getUpstashCredentials(env) !== null;
 }
