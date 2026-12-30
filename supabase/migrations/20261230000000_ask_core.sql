@@ -5,10 +5,6 @@
 -- As funções são SECURITY DEFINER com search_path vazio e só o service_role
 -- pode executá-las.
 
--- ---------------------------------------------------------------------------
--- Tabelas
--- ---------------------------------------------------------------------------
-
 create table if not exists public.ask_rate_hits (
   id         bigserial primary key,
   ip_hash    text not null,                 -- sha256(salt + ip); nunca o IP em claro
@@ -20,27 +16,22 @@ create index if not exists ask_rate_hits_created_idx
   on public.ask_rate_hits (created_at);
 
 create table if not exists public.ask_cache (
-  key        text primary key,              -- sha256(locale + pergunta normalizada)
+  key        text primary key,
   locale     text not null,
-  payload    jsonb not null,                -- { answer, sources[] }
+  payload    jsonb not null,
   created_at timestamptz not null default now(),
   expires_at timestamptz not null
 );
 create index if not exists ask_cache_expires_idx on public.ask_cache (expires_at);
 
 create table if not exists public.ask_daily_usage (
-  day   date primary key,                   -- dia UTC
+  day   date primary key,
   count int not null default 0
 );
 
 alter table public.ask_rate_hits   enable row level security;
 alter table public.ask_cache       enable row level security;
 alter table public.ask_daily_usage enable row level security;
--- (sem policies de propósito: só o service role, que ignora RLS, acessa.)
-
--- ---------------------------------------------------------------------------
--- Funções atômicas
--- ---------------------------------------------------------------------------
 
 -- Conta os hits da janela deslizante e, se couber, registra mais um.
 create or replace function public.ask_consume_rate(
@@ -86,7 +77,6 @@ begin
 end;
 $$;
 
--- Mesma conta, sem registrar.
 create or replace function public.ask_peek_rate(
   p_ip_hash text,
   p_max int,
@@ -164,7 +154,6 @@ begin
 end;
 $$;
 
--- Contador do dia UTC atual.
 create or replace function public.ask_get_daily()
 returns int
 language sql
@@ -179,7 +168,6 @@ as $$
   );
 $$;
 
--- Lê do cache (ignora entradas expiradas).
 create or replace function public.ask_get_cache(p_key text)
 returns jsonb
 language sql
@@ -216,9 +204,7 @@ begin
 end;
 $$;
 
--- ---------------------------------------------------------------------------
--- Permissões: somente service_role executa as funções.
--- ---------------------------------------------------------------------------
+-- Somente service_role executa as funções.
 
 revoke all on function public.ask_consume_rate(text, int, int) from public, anon, authenticated;
 revoke all on function public.ask_peek_rate(text, int, int)    from public, anon, authenticated;
