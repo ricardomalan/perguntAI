@@ -8,6 +8,10 @@
   --muted: #71717a;
   --accent: #171717;
   --accent-foreground: #ffffff;
+  --danger: #b91c1c;
+  --danger-surface: #fef2f2;
+  --warning: #92400e;
+  --warning-surface: #fffbeb;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -19,6 +23,10 @@
     --muted: #a1a1aa;
     --accent: #ececec;
     --accent-foreground: #171717;
+    --danger: #fca5a5;
+    --danger-surface: #3b1d1d;
+    --warning: #fcd34d;
+    --warning-surface: #3a2f12;
   }
 }
 
@@ -30,6 +38,10 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-danger: var(--danger);
+  --color-danger-surface: var(--danger-surface);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
 }
 

@@ -1,0 +1,110 @@
+import { Database, Sparkles, TriangleAlert } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+import { getErrorDescriptor } from "@/lib/client/limits-format";
+import type { AssistantMessage as AssistantMessageState } from "@/lib/client/use-ask";
+import { Markdown } from "./markdown";
+import { SourcesList } from "./sources-list";
+
+export type AssistantMessageProps = {
+  message: AssistantMessageState;
+  /** Presente só quando "tentar novamente" faz sentido (erro transitório, última mensagem). */
+  onRetry?: () => void;
+  /**
+   * PONTO DE EXTENSÃO (Fase 4). Renderizado abaixo das fontes, só quando a resposta
+   * foi concluída com sucesso. É onde entram a versão da "IA no navegador"
+   * (WebLLM) e os botões de tradução. Quem preenche é `AssistantEnhancements`
+   * (`./enhancements.tsx`), usado por `MessageList`.
+   */
+  enhancement?: ReactNode;
+};
+
+export function AssistantMessage({
+  message,
+  onRetry,
+  enhancement,
+}: AssistantMessageProps) {
+  const t = useTranslations("Chat");
+  const a = useTranslations("Answer");
+  const e = useTranslations("Errors");
+  const locale = useLocale();
+
+  const { response, error } = message;
+  const hasSources = (response?.sources.length ?? 0) > 0;
+
+  let body: ReactNode;
+  if (message.status === "pending") {
+    body = (
+      <div role="status" className="flex flex-col gap-2">
+        <span className="sr-only">{t("searching")}</span>
+        <p aria-hidden="true" className="animate-pulse text-sm text-muted">
+          {t("searching")}
+        </p>
+        <div aria-hidden="true" className="flex animate-pulse flex-col gap-2">
+          <div className="h-3 w-11/12 rounded bg-surface" />
+          <div className="h-3 w-4/5 rounded bg-surface" />
+          <div className="h-3 w-2/3 rounded bg-surface" />
+        </div>
+      </div>
+    );
+  } else if (message.status === "error" && error) {
+    const { key, values } = getErrorDescriptor(error.code, error.limits, locale);
+    body = (
+      <div className="flex flex-col items-start gap-2 rounded-xl border border-border bg-danger-surface px-3 py-2 text-sm text-danger">
+        <p className="flex items-start gap-2">
+          <TriangleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <span>{e(key, values)}</span>
+        </p>
+        {onRetry && error.retryable && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="rounded-full border border-current px-3 py-1 text-xs font-medium hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+          >
+            {t("retry")}
+          </button>
+        )}
+      </div>
+    );
+  } else {
+    body = (
+      <>
+        {response?.answer ? (
+          <section aria-label={a("overview")}>
+            <Markdown>{response.answer}</Markdown>
+          </section>
+        ) : (
+          <p className="text-muted">{hasSources ? a("noSummary") : a("noResults")}</p>
+        )}
+        {response && <SourcesList sources={response.sources} />}
+        {enhancement}
+      </>
+    );
+  }
+
+  return (
+    <article className="flex gap-3" aria-label={t("assistant")}>
+      <span
+        aria-hidden="true"
+        className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full border border-border"
+      >
+        <Sparkles className="size-4" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="mb-1 flex items-center gap-2">
+          <span className="text-sm font-semibold">{t("assistant")}</span>
+          {response?.cached && message.status === "done" && (
+            <span
+              title={a("cachedHint")}
+              className="inline-flex items-center gap-1 rounded-full bg-surface px-2 py-0.5 text-xs text-muted"
+            >
+              <Database aria-hidden="true" className="size-3" />
+              {a("cached")}
+            </span>
+          )}
+        </div>
+        <div className="text-base leading-7">{body}</div>
+      </div>
+    </article>
+  );
+}

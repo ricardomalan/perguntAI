@@ -2,7 +2,7 @@
 
 Chat aberto e gratuito, estilo ChatGPT, que responde com uma **visão geral baseada em busca na web** (Tavily) e mostra as **fontes**. Não usa API paga de LLM: opcionalmente, um modelo roda **no navegador** do visitante (WebLLM/WebGPU). Interface em **pt-BR** e **en**.
 
-> Status: **Fase 2 (backend de perguntas)**. A interface real do chat vem na próxima fase. Veja [PLANEJAMENTO.md](PLANEJAMENTO.md).
+> Status: **Fase 3 (interface do chat)**. A IA no navegador e a tradução vêm na próxima fase. Veja [PLANEJAMENTO.md](PLANEJAMENTO.md).
 
 ## Stack
 
@@ -28,6 +28,13 @@ Scripts: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 - `POST /api/ask` com `{ "question": "...", "locale": "pt-BR" | "en" }` devolve `{ answer, sources, cached, limits, dailyCapReached }`. Os tipos estão em `src/lib/ask/types.ts`.
 - `GET /api/ask/limits` devolve `{ limits }` sem consumir.
 - Erros: `{ error: { code } }` com `invalid_input` (400), `rate_limited` (429, com `Retry-After` e `limits`), `daily_cap_reached` e `search_unavailable` (503), `upstream_error` (502) e `internal_error` (500). As mensagens ao usuário ficam no front (i18n).
+
+## Interface do chat
+
+- UI estilo ChatGPT (pt-BR/en, claro/escuro) em `src/components/chat/*`; a lógica de requisição fica em `src/lib/client/` (`ask-client.ts` para o `fetch` com timeout de 25 s, `use-ask.ts` para o estado da conversa, `limits-format.ts` para os textos de limites/erros).
+- O histórico vive só em memória (trocar de idioma ou "Nova conversa" limpa). Os limites (`X de N perguntas, renova às HH:MM`) vêm sempre da API.
+- Respostas são markdown **seguro** (`react-markdown` sem HTML bruto, sem imagens, links só http/https com `rel="noopener noreferrer nofollow"`). Fontes mostram só o domínio em texto (sem favicons externos, por causa do CSP).
+- Ponto de extensão da Fase 4: `src/components/chat/enhancements.tsx` (`AssistantEnhancements`), renderizado no slot `enhancement` de `AssistantMessage`.
 
 ## Limites
 
