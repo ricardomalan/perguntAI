@@ -87,6 +87,8 @@
     "greeting": "Olá! Eu sou o perguntAI. Pergunte qualquer coisa: eu pesquiso na web e resumo com as fontes.",
     "thanks": "De nada! Se tiver outra pergunta, é só mandar.",
     "about": "O **perguntAI** é um assistente aberto e gratuito: você pergunta, ele pesquisa na web e devolve uma **visão geral resumida com as fontes**, para você conferir.",
+    "creator": "Quem me criou foi o **Ricardo Malan**.",
+    "creatorLinks": "- GitHub: [github.com/ricardomalan](https://github.com/ricardomalan)\n- LinkedIn: [linkedin.com/in/ricardomalanjc](https://www.linkedin.com/in/ricardomalanjc/)\n- YouTube: [@ricardomalan](https://www.youtube.com/@ricardomalan)",
     "aboutMore": "Quer saber mais? Pergunte \"como funciona\".",
     "howItWorks": "É simples: você escreve uma pergunta, eu **pesquiso na web** e mostro uma **visão geral resumida com as fontes**.",
     "limitBullet": "**Limite gratuito:** para manter o serviço gratuito, cada visitante pode fazer {max} perguntas a cada {hours, plural, one {# hora} other {# horas}}. Esta resposta não gastou nenhuma.",

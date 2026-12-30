@@ -7,7 +7,7 @@
  * "como funciona a fotossíntese?") NÃO casa e segue para a busca na web.
  */
 
-export type CannedIntent = "greeting" | "about" | "capabilities" | "thanks";
+export type CannedIntent = "greeting" | "creator" | "about" | "capabilities" | "thanks";
 
 /** Frases longas demais nunca são respostas prontas (evita regex em texto grande). */
 const MAX_NORMALIZED_LENGTH = 60;
@@ -29,6 +29,15 @@ const YOU = "(?:voce|vc|tu)";
 const PATTERNS: Record<CannedIntent, RegExp[]> = {
   greeting: [
     /^(?:oi+e?|ola+|opa|eai|e ai|hey+|hi+|hello+|bom dia|boa tarde|boa noite|good (?:morning|afternoon|evening)|hey there|hi there)(?: (?:tudo bem|tudo bom|pessoal|galera|perguntai|pergunta ai|there|everyone|all))?$/,
+  ],
+  creator: [
+    new RegExp(`^quem (?:criou|fez|desenvolveu) ${YOU}$`),
+    /^quem te (?:criou|fez|desenvolveu)$/,
+    /^quem (?:criou|fez|desenvolveu) (?:o )?(?:perguntai|pergunta ai)$/,
+    /^quem e (?:o )?(?:seu|teu) (?:criador|desenvolvedor)$/,
+    /^quem e o (?:criador|desenvolvedor) (?:do|de) (?:perguntai|pergunta ai)$/,
+    /^who (?:created|made|built|developed) (?:you|perguntai)$/,
+    /^who is (?:your|the) (?:creator|developer|maker)(?: of perguntai)?$/,
   ],
   about: [
     new RegExp(`^(?:quem e ${YOU}|quem ${YOU} e|o que e ${YOU}|o que ${YOU} e)$`),

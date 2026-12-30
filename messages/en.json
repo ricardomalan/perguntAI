@@ -87,6 +87,8 @@
     "greeting": "Hi! I'm perguntAI. Ask me anything: I search the web and summarize it with sources.",
     "thanks": "You're welcome! If you have another question, just send it.",
     "about": "**perguntAI** is an open, free assistant: you ask, it searches the web and returns a **short overview with sources**, so you can check them.",
+    "creator": "I was created by **Ricardo Malan**.",
+    "creatorLinks": "- GitHub: [github.com/ricardomalan](https://github.com/ricardomalan)\n- LinkedIn: [linkedin.com/in/ricardomalanjc](https://www.linkedin.com/in/ricardomalanjc/)\n- YouTube: [@ricardomalan](https://www.youtube.com/@ricardomalan)",
     "aboutMore": "Want to know more? Ask \"how does this work\".",
     "howItWorks": "It's simple: you write a question, I **search the web** and show a **short overview with sources**.",
     "limitBullet": "**Free limit:** to keep the service free, each visitor can ask {max} questions every {hours, plural, one {# hour} other {# hours}}. This reply did not use any.",

@@ -11,6 +11,8 @@ export function cannedBodyKeys(intent: CannedIntent, limitsKnown: boolean): Cann
       return ["greeting"];
     case "thanks":
       return ["thanks"];
+    case "creator":
+      return ["creator", "creatorLinks"];
     case "about":
       return ["about", "aboutMore"];
     case "capabilities":
