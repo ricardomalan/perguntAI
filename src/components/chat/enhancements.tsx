@@ -39,13 +39,20 @@ function TranslateControls({
   translation: EnhancementsProps["translation"];
 }) {
   const t = useTranslations("Translate");
-  const { state, target, translate, showOriginal } = translation;
+  const { state, target, translate, showOriginal, autoFailed } = translation;
   const language = t(`languages.${target === "pt" ? "pt" : "en"}`);
   const translating = state.phase === "translating";
 
   return (
     <div className="flex flex-col items-start gap-1">
       <div className="flex flex-wrap items-center gap-2">
+        {state.phase === "translated" && state.auto && (
+          <span className="inline-flex items-center gap-1 text-xs text-muted">
+            <Languages aria-hidden="true" className="size-3.5" />
+            {t("autoTranslated")}
+            <span aria-hidden="true">·</span>
+          </span>
+        )}
         {state.phase === "translated" ? (
           <button type="button" onClick={showOriginal} className={pill}>
             {t("showOriginal")}
@@ -67,6 +74,11 @@ function TranslateControls({
           </span>
         )}
       </div>
+      {autoFailed && state.phase === "original" && (
+        <p role="status" className="text-xs text-muted">
+          {t("autoFailed")}
+        </p>
+      )}
       {state.phase === "error" && (
         <p role="alert" className="text-xs text-danger">
           {state.code === "quota"

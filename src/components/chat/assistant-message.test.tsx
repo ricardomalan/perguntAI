@@ -23,6 +23,7 @@ function render(
     onRetry?: () => void;
     enhancement?: string;
     translated?: { answer: string | null; snippets: string[] };
+    holding?: "checking" | "translating" | null;
   } = {},
 ) {
   const locale = opts.locale ?? "pt-BR";
@@ -33,6 +34,7 @@ function render(
         onRetry={opts.onRetry}
         enhancement={opts.enhancement}
         translated={opts.translated}
+        holding={opts.holding}
       />
     </NextIntlClientProvider>,
   );
@@ -127,5 +129,26 @@ describe("AssistantMessage", () => {
   it("estado pendente anuncia a pesquisa", () => {
     const html = render({ ...base, status: "pending", response: undefined }, { locale: "en" });
     expect(html).toContain("Searching the web...");
+  });
+  it("tradução automática em andamento: esqueleto 'Traduzindo...', sem escrever nem mostrar extras", () => {
+    const fresh = { ...base, animate: true };
+    const translating = render(fresh, { holding: "translating", enhancement: "SLOT" });
+    expect(translating).toContain("Traduzindo...");
+    expect(translating).not.toContain("Pular");
+    expect(translating).not.toContain("Visão geral");
+    expect(translating).not.toContain("SLOT");
+    const checking = render(fresh, { holding: "checking" });
+    expect(checking).toContain("Pesquisando na web...");
+    expect(checking).not.toContain("Pular");
+  });
+
+  it("liberada a tradução, a escrita começa (com o texto traduzido)", () => {
+    const html = render(
+      { ...base, animate: true },
+      { holding: null, translated: { answer: "Texto traduzido", snippets: [] } },
+    );
+    expect(html).toContain("Pular");
+    expect(html).toContain('aria-busy="true"');
+    expect(html).not.toContain("Traduzindo...");
   });
 });

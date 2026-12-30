@@ -26,6 +26,11 @@ export function AssistantItem({
     sources: message.response?.sources ?? EMPTY_SOURCES,
     aiText: ai.phase === "done" ? ai.text : null,
     uiLocale: locale,
+    // Só a resposta recém-chegada é traduzida sozinha (antes de ser "digitada").
+    autoFor:
+      message.animate && message.status === "done" && message.response?.answer
+        ? message.response
+        : null,
   });
 
   const done = message.status === "done" && message.response;
@@ -44,6 +49,7 @@ export function AssistantItem({
       onRetry={onRetry}
       onTypingDone={onAnimationDone}
       translated={translated}
+      holding={translation.autoHolding}
       enhancement={
         done && hasContent ? <AssistantEnhancements ai={ai} translation={translation} /> : undefined
       }

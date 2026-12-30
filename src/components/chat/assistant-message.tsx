@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { getErrorDescriptor } from "@/lib/client/limits-format";
 import { toPlainText } from "@/lib/client/typewriter";
+import type { AutoHolding } from "@/lib/client/translate/use-message-translation";
 import { useTypewriter } from "@/lib/client/use-typewriter";
 import type { AssistantMessage as AssistantMessageState } from "@/lib/client/use-ask";
 import { Markdown } from "./markdown";
@@ -26,6 +27,11 @@ export type AssistantMessageProps = {
    * Quando presente, substitui o texto original na tela; o original segue em `message`.
    */
   translated?: { answer: string | null; snippets: string[] };
+  /**
+   * Tradução automática em andamento: mantém o esqueleto de carregamento (com
+   * "Traduzindo...") e só começa a escrever depois, já com o texto traduzido.
+   */
+  holding?: AutoHolding;
 };
 
 export function AssistantMessage({
@@ -34,8 +40,10 @@ export function AssistantMessage({
   enhancement,
   onTypingDone,
   translated,
+  holding = null,
 }: AssistantMessageProps) {
   const t = useTranslations("Chat");
+  const tr = useTranslations("Translate");
   const a = useTranslations("Answer");
   const e = useTranslations("Errors");
   const locale = useLocale();
@@ -58,7 +66,7 @@ export function AssistantMessage({
   // Efeito de escrita só para respostas recém-chegadas (`message.animate`).
   const typing = useTypewriter({
     text: answer,
-    active: message.animate === true && message.status === "done" && answer !== "",
+    active: message.animate === true && message.status === "done" && answer !== "" && !holding,
     onDone: onTypingDone,
   });
   const revealing = typing.typing;
@@ -66,12 +74,13 @@ export function AssistantMessage({
   const extras = typing.animated ? "motion-safe:animate-fade-in" : undefined;
 
   let body: ReactNode;
-  if (message.status === "pending") {
+  if (message.status === "pending" || holding) {
+    const label = holding === "translating" ? tr("translating") : t("searching");
     body = (
       <div role="status" className="flex flex-col gap-2">
-        <span className="sr-only">{t("searching")}</span>
+        <span className="sr-only">{label}</span>
         <p aria-hidden="true" className="animate-pulse text-sm text-muted">
-          {t("searching")}
+          {label}
         </p>
         <div aria-hidden="true" className="flex animate-pulse flex-col gap-2">
           <div className="h-3 w-11/12 rounded bg-surface" />
