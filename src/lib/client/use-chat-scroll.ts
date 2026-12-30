@@ -81,7 +81,6 @@ export function useChatScroll(
       before.lastPending;
 
     if (appended || (arrived && stick.current)) {
-      // Pergunta correspondente: a mensagem do usuário logo antes da resposta.
       const question = messages.at(-2);
       const target = question?.role === "user" ? findMessage(el, question.id) : null;
       if (target) {

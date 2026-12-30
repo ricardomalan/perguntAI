@@ -5,11 +5,7 @@ export type WebGpuSupport =
 type GpuAdapterLike = { features?: { has(name: string): boolean } };
 type GpuLike = { requestAdapter(): Promise<GpuAdapterLike | null> };
 
-/**
- * Detecta WebGPU: `navigator.gpu` + `requestAdapter()`. Sem WebGPU (ou sem
- * adaptador) o app simplesmente não oferece a IA no navegador.
- * `f16` indica a extensão `shader-f16`, que decide qual variante do modelo usar.
- */
+/** `f16` indica a extensão `shader-f16`, que decide qual variante do modelo usar. */
 export async function detectWebGpu(): Promise<WebGpuSupport> {
   const none: WebGpuSupport = { supported: false, f16: false };
   if (typeof navigator === "undefined") return none;
@@ -24,7 +20,6 @@ export async function detectWebGpu(): Promise<WebGpuSupport> {
   }
 }
 
-/** `navigator.connection.saveData` (Chrome/Android): o visitante pediu economia de dados. */
 export function isSaveDataEnabled(): boolean {
   if (typeof navigator === "undefined") return false;
   return (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true;

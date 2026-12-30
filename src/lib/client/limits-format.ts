@@ -1,13 +1,7 @@
 import type { AskLimits, AskLocale } from "@/lib/ask/types";
 import type { AskClientErrorCode } from "./ask-client";
 
-/**
- * Formatação dos limites e dos erros para a UI. Devolve chaves de mensagem +
- * valores (a tradução em si é feita pelo componente com `useTranslations`), o que
- * deixa a lógica testável sem React.
- */
-
-/** Horário local ("14:30" / "2:30 PM") do `resetAt`, ou null se não houver/inválido. */
+// Devolve chaves de mensagem + valores; a tradução é feita pelo componente (lógica testável sem React).
 export function formatResetTime(
   resetAt: string | null | undefined,
   locale: AskLocale,
@@ -23,7 +17,6 @@ export function formatResetTime(
   }).format(date);
 }
 
-/** Sem limite por IP e sem perguntas restantes. */
 export function isExhausted(limits: AskLimits | null): boolean {
   return limits !== null && !limits.bypass && limits.remaining <= 0;
 }
@@ -40,7 +33,6 @@ export type LimitsStatus = {
   values: { remaining: number; max: number; time: string };
 };
 
-/** Texto do indicador sempre visível perto do input. */
 export function getLimitsStatus(
   limits: AskLimits,
   locale: AskLocale,
@@ -66,7 +58,7 @@ export type ErrorDescriptor = {
   values: { max: number; time: string };
 };
 
-/** Mensagem de erro do chat. `rate_limited` usa os `limits` do corpo da resposta. */
+/** `rate_limited` usa os `limits` do corpo da resposta. */
 export function getErrorDescriptor(
   code: AskClientErrorCode,
   limits: AskLimits | undefined,

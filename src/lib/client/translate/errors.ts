@@ -1,4 +1,3 @@
-/** Motivos de falha da tradução (ambos os motores falharam, ou o pedido foi cancelado). */
 export type TranslateErrorCode = "failed" | "quota" | "network" | "aborted";
 
 export class TranslateError extends Error {
@@ -19,7 +18,6 @@ export function isAbortError(error: unknown): boolean {
   );
 }
 
-/** Código de idioma base: "pt-BR" -> "pt", "EN" -> "en". */
 export function baseLang(code: string): string {
   return code.trim().toLowerCase().split(/[-_]/)[0] ?? "";
 }

@@ -1,8 +1,5 @@
-/** Matemática pura do auto-scroll da conversa (sem DOM). */
-
 export type ScrollMetrics = { scrollHeight: number; scrollTop: number; clientHeight: number };
 
-/** Distância (px) do fim a partir da qual o usuário é considerado "perto do fim". */
 export const NEAR_BOTTOM_PX = 96;
 
 export function isNearBottom(m: ScrollMetrics, threshold = NEAR_BOTTOM_PX): boolean {

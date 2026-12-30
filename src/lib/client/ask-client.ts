@@ -7,11 +7,6 @@ import type {
   AskResponse,
 } from "@/lib/ask/types";
 
-/**
- * Cliente HTTP da API de perguntas. Só chama rotas relativas (`/api/...`), sem
- * segredos. `fetch` e o timeout são injetáveis para os testes.
- */
-
 export const REQUEST_TIMEOUT_MS = 25_000;
 
 export type AskClientErrorCode = AskErrorCode | "network" | "timeout";
@@ -41,7 +36,6 @@ const RETRYABLE: readonly AskClientErrorCode[] = [
   "timeout",
 ];
 
-/** Erros transitórios, para os quais "tentar novamente" faz sentido. */
 export function isRetryable(code: AskClientErrorCode): boolean {
   return RETRYABLE.includes(code);
 }

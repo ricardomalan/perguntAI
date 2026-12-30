@@ -22,7 +22,6 @@ export type LlmEngine = {
   modelId: string;
   /** Gera em streaming; devolve o texto completo (parcial se interrompido). */
   generate(messages: LlmChatMessage[], options: GenerateOptions): Promise<string>;
-  /** Libera GPU/memória (termina o worker). */
   dispose(): void;
 };
 

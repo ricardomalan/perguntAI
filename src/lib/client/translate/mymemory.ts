@@ -16,13 +16,11 @@ const encoder = new TextEncoder();
 const byteLength = (s: string): number => encoder.encode(s).length;
 
 export type Piece = {
-  /** Trecho a traduzir (sem espaços nas pontas). */
   text: string;
   /** Espaços/quebras de linha que vêm depois do trecho, preservados como estão. */
   sep: string;
 };
 
-/** Parte `text` em fragmentos de no máximo `max` bytes, quebrando em palavras. */
 function splitWords(text: string, max: number): string[] {
   const out: string[] = [];
   let current = "";
@@ -51,7 +49,6 @@ function splitWords(text: string, max: number): string[] {
   return out;
 }
 
-/** Parte uma linha longa em frases, juntando-as em pedaços de no máximo `max` bytes. */
 function splitLine(line: string, max: number): string[] {
   if (byteLength(line) <= max) return [line];
   const sentences = line.split(/(?<=[.!?…。！？])\s+/u);
@@ -197,12 +194,10 @@ const sleep = (ms: number, signal?: AbortSignal) =>
 export type MyMemoryOptions = {
   signal?: AbortSignal;
   fetchImpl?: typeof fetch;
-  /** Pausa entre pedidos sequenciais (padrão 150 ms). */
   intervalMs?: number;
   maxBytes?: number;
 };
 
-/** Traduz com o MyMemory, em pedaços sequenciais. Lança `TranslateError`. */
 export async function translateWithMyMemory(
   text: string,
   from: string,

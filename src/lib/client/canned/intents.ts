@@ -13,7 +13,6 @@ export type CannedIntent = "greeting" | "about" | "capabilities" | "thanks";
 const MAX_NORMALIZED_LENGTH = 60;
 const MAX_WORDS = 8;
 
-/** minúsculas, sem acentos, sem pontuação, espaços colapsados ("What's" -> "whats"). */
 export function normalizeForIntent(text: string): string {
   return text
     .toLowerCase()
@@ -59,7 +58,6 @@ const PATTERNS: Record<CannedIntent, RegExp[]> = {
 };
 
 
-/** Intent da mensagem, ou `null` (vai para a busca). */
 export function detectCannedIntent(text: string): CannedIntent | null {
   const normalized = normalizeForIntent(text);
   if (!normalized || normalized.length > MAX_NORMALIZED_LENGTH) return null;

@@ -61,7 +61,6 @@ export type CannedMessage = {
   intent: CannedIntent;
   locale: AskLocale;
   status: "done";
-  /** Igual a `AssistantMessage.animate`: efeito de escrita só na mensagem recém-criada. */
   animate?: boolean;
 };
 
@@ -70,7 +69,6 @@ export type ChatMessage = UserMessage | AssistantMessage | LlmMessage | CannedMe
 /** O que o hook precisa do LLM local (o `LlmProvider` implementa; nos testes, um mock). */
 export type LlmGenerator = {
   ready: boolean;
-  /** Já há uma geração em andamento (o engine atende uma por vez). */
   busy?: boolean;
   generate: (
     messages: LlmChatMessage[],
@@ -207,7 +205,6 @@ export function useAsk({ locale, fetchImpl, timeoutMs, llm }: UseAskOptions) {
   const exhausted = isExhausted(limits);
   const canAsk = !loading && !exhausted;
 
-  /** Envia uma pergunta. Devolve false se foi ignorada (ocupado/sem perguntas). */
   const ask = useCallback(
     (question: string): boolean => {
       const text = question.trim();
@@ -249,11 +246,9 @@ export function useAsk({ locale, fetchImpl, timeoutMs, llm }: UseAskOptions) {
   const llmGenerating = messages.some(
     (m) => m.role === "llm" && (m.status === "pending" || m.status === "streaming"),
   );
-  /** IA pronta e já existe uma resposta da web para servir de contexto. */
   const llmAvailable = !!llm?.ready && messages.some(hasWebContent);
   const canAskLlm = llmAvailable && !llm?.busy && !llmGenerating;
 
-  /** Atualiza uma mensagem do LLM por id. */
   const updateLlm = useCallback(
     (id: string, patch: Partial<LlmMessage>) =>
       setMessages((prev) =>
@@ -321,10 +316,8 @@ export function useAsk({ locale, fetchImpl, timeoutMs, llm }: UseAskOptions) {
     [locale, messages, updateLlm],
   );
 
-  /** Interrompe a geração local em andamento (o texto parcial é mantido). */
   const stopLlm = useCallback(() => llmAbort.current?.abort(), []);
 
-  /** Repete a pergunta de uma mensagem com erro (mesma bolha, sem duplicar). */
   const retry = useCallback(
     (assistantId: string) => {
       if (busy.current || isExhausted(limits)) return;
@@ -340,7 +333,6 @@ export function useAsk({ locale, fetchImpl, timeoutMs, llm }: UseAskOptions) {
     [limits, messages, run, update],
   );
 
-  /** A UI terminou (ou pulou) o efeito de escrita desta resposta. */
   const finishAnimation = useCallback((assistantId: string) => {
     setMessages((prev) =>
       prev.map((m) =>

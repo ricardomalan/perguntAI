@@ -35,7 +35,6 @@ const PT_CHARS = /[ãõçâêôáéíóúà]/giu;
 
 export type DetectedLanguage = "pt" | "en";
 
-/** Heurística síncrona. `null` se não houver evidência suficiente. */
 export function detectLanguageHeuristic(text: string): DetectedLanguage | null {
   const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
   if (words.length < 4) return null;
@@ -81,7 +80,6 @@ async function detectWithChrome(text: string): Promise<string | null> {
   return null;
 }
 
-/** Idioma (código base, ex.: "pt") do texto, ou `null` se não foi possível saber. */
 export async function detectLanguage(text: string): Promise<string | null> {
   const sample = text.slice(0, 1000);
   return (await detectWithChrome(sample)) ?? detectLanguageHeuristic(sample);

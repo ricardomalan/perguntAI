@@ -11,10 +11,8 @@ export const LLM_DOWNLOAD_SIZE_LABEL = "~1 GB";
 export const LLM_MAX_OUTPUT_TOKENS = 512;
 export const LLM_TEMPERATURE = 0.3;
 
-/** localStorage: "1" quando o visitante ativou a IA no navegador. */
 export const LLM_ENABLED_STORAGE_KEY = "perguntai.llm.enabled";
 
-/** Escolhe o id do modelo conforme o suporte a f16 da GPU. */
 export function pickModelId(supportsF16: boolean): string {
   return supportsF16 ? LLM_MODEL_ID : LLM_MODEL_ID_NO_F16;
 }

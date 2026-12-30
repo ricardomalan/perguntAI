@@ -4,7 +4,6 @@
  * Sem React: veja `use-typewriter.ts` para o hook.
  */
 
-/** Duração total da animação: proporcional ao tamanho, limitada a 2–4 s. */
 export const MIN_DURATION_MS = 2000;
 export const MAX_DURATION_MS = 4000;
 const MS_PER_WORD = 40;
@@ -26,12 +25,10 @@ export function countWords(tokens: string[]): number {
   return tokens.reduce((n, token) => n + (isWord(token) ? 1 : 0), 0);
 }
 
-/** Duração da animação para `words` palavras. */
 export function durationFor(words: number): number {
   return Math.min(MAX_DURATION_MS, Math.max(MIN_DURATION_MS, words * MS_PER_WORD));
 }
 
-/** Quantas palavras já foram reveladas após `elapsedMs`. */
 export function wordsRevealedAt(elapsedMs: number, totalWords: number): number {
   if (totalWords <= 0) return 0;
   const duration = durationFor(totalWords);
@@ -73,7 +70,6 @@ export function revealPrefix(tokens: string[], words: number): string {
   return text;
 }
 
-/** Texto corrido (sem sintaxe markdown) para leitores de tela. */
 export function toPlainText(markdown: string): string {
   return markdown
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")

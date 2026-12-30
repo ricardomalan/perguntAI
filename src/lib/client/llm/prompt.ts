@@ -84,7 +84,6 @@ export function collectContextSources(blocks: ContextBlock[]): AskSource[] {
   return out;
 }
 
-/** Texto do contexto (delimitado) e as fontes numeradas que ele contém. */
 export function formatContext(
   blocks: ContextBlock[],
   locale: AskLocale,
@@ -125,7 +124,6 @@ const SUMMARY_REQUEST: Record<AskLocale, string> = {
   en: "Answer the question using the context: {q}",
 };
 
-/** "Resposta com IA no navegador" para uma resposta da web específica. */
 export function buildSummaryMessages(args: {
   locale: AskLocale;
   question: string;

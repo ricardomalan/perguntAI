@@ -33,7 +33,6 @@ import { detectWebGpu, isSaveDataEnabled } from "./webgpu";
  */
 export type LlmStatus = "checking" | "unsupported" | "idle" | "loading" | "ready" | "error";
 
-/** Resultado de `enable()`: o modelo ficou pronto, o visitante cancelou ou falhou. */
 export type LlmLoadResult = "ready" | "cancelled" | "error";
 
 export type LlmGenerateOptions = Pick<GenerateOptions, "onToken" | "signal" | "maxTokens" | "temperature">;
@@ -50,7 +49,6 @@ export type LlmApi = {
    * carregando, apenas espera o mesmo carregamento (um só download).
    */
   enable: () => Promise<LlmLoadResult>;
-  /** Cancela o download/carregamento em andamento. */
   cancel: () => void;
   generate: (messages: LlmChatMessage[], options: LlmGenerateOptions) => Promise<string>;
 };

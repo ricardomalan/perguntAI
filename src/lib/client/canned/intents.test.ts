@@ -11,7 +11,6 @@ describe("normalizeForIntent", () => {
 
 describe("detectCannedIntent: casos que casam", () => {
   const cases: [string, ReturnType<typeof detectCannedIntent>][] = [
-    // greeting
     ["oi", "greeting"],
     ["Oi!", "greeting"],
     ["olá", "greeting"],
@@ -26,7 +25,6 @@ describe("detectCannedIntent: casos que casam", () => {
     ["hey", "greeting"],
     ["Good morning", "greeting"],
     ["hey there", "greeting"],
-    // about
     ["quem é você?", "about"],
     ["Quem é voce", "about"],
     ["o que é você?", "about"],
@@ -36,7 +34,6 @@ describe("detectCannedIntent: casos que casam", () => {
     ["What are you", "about"],
     ["what is perguntAI?", "about"],
     ["What's perguntAI?", "about"],
-    // capabilities
     ["o que você pode responder?", "capabilities"],
     ["O que voce pode responder", "capabilities"],
     ["o que você sabe?", "capabilities"],
@@ -52,7 +49,6 @@ describe("detectCannedIntent: casos que casam", () => {
     ["Help!", "capabilities"],
     ["ajuda", "capabilities"],
     ["Ajuda?", "capabilities"],
-    // thanks
     ["obrigado", "thanks"],
     ["Obrigada!", "thanks"],
     ["valeu", "thanks"],

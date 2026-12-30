@@ -23,13 +23,10 @@ export type UseTypewriterOptions = {
 };
 
 export type Typewriter = {
-  /** Texto (markdown) a exibir agora. */
   visible: string;
-  /** Escrevendo neste momento (cursor, "Pular", `aria-busy`). */
   typing: boolean;
   /** Houve animação nesta montagem (usada para o fade-in dos extras). */
   animated: boolean;
-  /** Revela tudo imediatamente. */
   skip: () => void;
 };
 
