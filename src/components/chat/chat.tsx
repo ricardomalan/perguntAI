@@ -1,10 +1,11 @@
 "use client";
 
-import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { AskLocale } from "@/lib/ask/types";
 import { LlmProvider, useLlm } from "@/lib/client/llm/llm-provider";
 import { useAsk, type LlmGenerator } from "@/lib/client/use-ask";
+import { useChatScroll } from "@/lib/client/use-chat-scroll";
 import { Composer, type ComposerMode } from "./composer";
 import { EmptyState } from "./empty-state";
 import { LimitsBanner } from "./limits-banner";
@@ -34,13 +35,11 @@ function ChatView() {
   // O modo "IA" só existe com a IA pronta e ao menos uma resposta da web.
   const mode: ComposerMode = chat.llmAvailable ? preferredMode : "web";
   const scrollRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const bannerId = useId();
 
-  // Auto-scroll para a última mensagem a cada mudança na conversa.
-  useLayoutEffect(() => {
-    const el = scrollRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [chat.messages]);
+  // Auto-scroll: início da resposta visível; acompanha a escrita só se estiver perto do fim.
+  useChatScroll(scrollRef, contentRef, chat.messages);
 
   const empty = chat.messages.length === 0;
 
@@ -61,11 +60,12 @@ function ChatView() {
               onPick={(q) => chat.ask(q)}
             />
           )}
-          <div role="log" aria-live="polite" aria-relevant="additions text">
+          <div ref={contentRef} role="log" aria-live="polite" aria-relevant="additions text">
             <MessageList
               messages={chat.messages}
               onRetry={chat.retry}
               onStopLlm={chat.stopLlm}
+              onAnimationDone={chat.finishAnimation}
             />
           </div>
         </div>
