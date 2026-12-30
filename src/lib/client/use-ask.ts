@@ -26,6 +26,12 @@ export type AssistantMessage = {
   locale: AskLocale;
   status: "pending" | "done" | "error";
   response?: AskResponse;
+  /**
+   * `true` só enquanto a resposta recém-chegada ainda deve ser "digitada" na tela
+   * (efeito de escrita). A UI avisa o fim com `finishAnimation`; depois disso,
+   * re-renders, tradução e "ver original" mostram o texto completo direto.
+   */
+  animate?: boolean;
   error?: { code: AskClientErrorCode; limits?: AskLimits; retryable: boolean };
 };
 
@@ -161,7 +167,12 @@ export function useAsk({ locale, fetchImpl, timeoutMs, llm }: UseAskOptions) {
       if (gen !== generation.current) return;
 
       if (result.ok) {
-        update(assistantId, { status: "done", response: result.data, error: undefined });
+        update(assistantId, {
+          status: "done",
+          response: result.data,
+          error: undefined,
+          animate: !!result.data.answer,
+        });
       } else {
         update(assistantId, {
           status: "error",
@@ -293,11 +304,22 @@ export function useAsk({ locale, fetchImpl, timeoutMs, llm }: UseAskOptions) {
       );
       if (!target) return;
       busy.current = true;
-      update(assistantId, { status: "pending", error: undefined });
+      update(assistantId, { status: "pending", error: undefined, animate: false });
       void run(assistantId, target.question);
     },
     [limits, messages, run, update],
   );
+
+  /** A UI terminou (ou pulou) o efeito de escrita desta resposta. */
+  const finishAnimation = useCallback((assistantId: string) => {
+    setMessages((prev) =>
+      prev.map((m) =>
+        m.id === assistantId && m.role === "assistant" && m.animate
+          ? { ...m, animate: false }
+          : m,
+      ),
+    );
+  }, []);
 
   /** Nova conversa: limpa o histórico e ignora respostas em andamento. */
   const reset = useCallback(() => {
@@ -323,6 +345,7 @@ export function useAsk({ locale, fetchImpl, timeoutMs, llm }: UseAskOptions) {
     canAskLlm,
     llmGenerating,
     retry,
+    finishAnimation,
     reset,
     refreshLimits,
   };

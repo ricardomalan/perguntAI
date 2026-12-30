@@ -243,4 +243,27 @@ describe("useAsk", () => {
     expect(result.current.exhausted).toBe(false);
     expect(result.current.canAsk).toBe(true);
   });
+
+  it("resposta nova chega com animate=true; finishAnimation desliga (e é idempotente)", async () => {
+    const f = mockFetch({});
+    const { result } = setup(f);
+    await waitFor(() => expect(result.current.limits).not.toBeNull());
+    act(() => void result.current.ask("o que é x?"));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const assistant = () => result.current.messages[1] as { id: string; animate?: boolean };
+    expect(assistant().animate).toBe(true);
+    act(() => result.current.finishAnimation(assistant().id));
+    expect(assistant().animate).toBe(false);
+    act(() => result.current.finishAnimation(assistant().id));
+    expect(assistant().animate).toBe(false);
+  });
+
+  it("sem answer (só fontes) não anima", async () => {
+    const f = mockFetch({ ask: () => jsonResponse(responseFixture({ answer: null })) });
+    const { result } = setup(f);
+    await waitFor(() => expect(result.current.limits).not.toBeNull());
+    act(() => void result.current.ask("o que é x?"));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect((result.current.messages[1] as { animate?: boolean }).animate).toBe(false);
+  });
 });

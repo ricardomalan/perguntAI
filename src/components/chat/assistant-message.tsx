@@ -2,6 +2,8 @@ import { Database, Sparkles, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { getErrorDescriptor } from "@/lib/client/limits-format";
+import { toPlainText } from "@/lib/client/typewriter";
+import { useTypewriter } from "@/lib/client/use-typewriter";
 import type { AssistantMessage as AssistantMessageState } from "@/lib/client/use-ask";
 import { Markdown } from "./markdown";
 import { SourcesList } from "./sources-list";
@@ -17,6 +19,8 @@ export type AssistantMessageProps = {
    * (`./enhancements.tsx`), usado por `MessageList`.
    */
   enhancement?: ReactNode;
+  /** Chamado quando o efeito de escrita termina (ou é pulado/dispensado). */
+  onTypingDone?: () => void;
   /**
    * Tradução da visão geral e dos snippets (mesma ordem de `response.sources`).
    * Quando presente, substitui o texto original na tela; o original segue em `message`.
@@ -28,6 +32,7 @@ export function AssistantMessage({
   message,
   onRetry,
   enhancement,
+  onTypingDone,
   translated,
 }: AssistantMessageProps) {
   const t = useTranslations("Chat");
@@ -48,6 +53,17 @@ export function AssistantMessage({
         }
       : message.response;
   const hasSources = (response?.sources.length ?? 0) > 0;
+  const answer = response?.answer ?? "";
+
+  // Efeito de escrita só para respostas recém-chegadas (`message.animate`).
+  const typing = useTypewriter({
+    text: answer,
+    active: message.animate === true && message.status === "done" && answer !== "",
+    onDone: onTypingDone,
+  });
+  const revealing = typing.typing;
+  // Fade-in leve dos extras só quando houve animação (e `motion-safe`).
+  const extras = typing.animated ? "motion-safe:animate-fade-in" : undefined;
 
   let body: ReactNode;
   if (message.status === "pending") {
@@ -86,15 +102,48 @@ export function AssistantMessage({
   } else {
     body = (
       <>
-        {response?.answer ? (
-          <section aria-label={a("overview")}>
-            <Markdown>{response.answer}</Markdown>
-          </section>
+        {answer ? (
+          <>
+            {/*
+              Acessibilidade: durante a escrita o texto parcial fica `aria-hidden` e a
+              seção `aria-busy`, para o leitor de tela não ler palavra por palavra.
+              Ao terminar, a região `aria-live` (já montada, vazia) recebe o texto
+              completo de uma vez e ele é anunciado inteiro.
+            */}
+            <section
+              aria-label={a("overview")}
+              aria-busy={revealing || undefined}
+              aria-hidden={revealing || undefined}
+              className={revealing ? "typewriter-caret cursor-pointer" : undefined}
+              onClick={revealing ? typing.skip : undefined}
+            >
+              <Markdown>{typing.visible}</Markdown>
+            </section>
+            {typing.animated && (
+              <div className="sr-only" aria-live="polite">
+                {revealing ? "" : toPlainText(answer)}
+              </div>
+            )}
+            {revealing && (
+              <button
+                type="button"
+                onClick={typing.skip}
+                aria-label={t("skipTypingLabel")}
+                className="mt-2 rounded px-1 text-xs text-muted underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                {t("skipTyping")}
+              </button>
+            )}
+          </>
         ) : (
           <p className="text-muted">{hasSources ? a("noSummary") : a("noResults")}</p>
         )}
-        {response && <SourcesList sources={response.sources} />}
-        {enhancement}
+        {!revealing && (
+          <div className={extras}>
+            {response && <SourcesList sources={response.sources} />}
+            {enhancement}
+          </div>
+        )}
       </>
     );
   }
@@ -110,10 +159,10 @@ export function AssistantMessage({
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex items-center gap-2">
           <span className="text-sm font-semibold">{t("assistant")}</span>
-          {response?.cached && message.status === "done" && (
+          {response?.cached && message.status === "done" && !revealing && (
             <span
               title={a("cachedHint")}
-              className="inline-flex items-center gap-1 rounded-full bg-surface px-2 py-0.5 text-xs text-muted"
+              className={`inline-flex items-center gap-1 rounded-full bg-surface px-2 py-0.5 text-xs text-muted ${extras ?? ""}`}
             >
               <Database aria-hidden="true" className="size-3" />
               {a("cached")}

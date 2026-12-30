@@ -39,10 +39,12 @@ function render(
 }
 
 describe("AssistantMessage", () => {
-  it("mostra visão geral, fontes numeradas e links seguros", () => {
+  it("mostra visão geral, fontes em chips e links seguros (sem snippets por padrão)", () => {
     const html = render(base);
     expect(html).toContain("Visão geral");
     expect(html).toContain("example.com");
+    expect(html).not.toContain("trecho");
+    expect(html).toContain("Ver detalhes");
     expect(html).toContain('href="https://www.example.com/a"');
     expect(html).toContain('rel="noopener noreferrer nofollow"');
     expect(html).toContain('target="_blank"');
@@ -79,15 +81,25 @@ describe("AssistantMessage", () => {
     expect(render(base, { enhancement: "SLOT-FASE-4" })).toContain("SLOT-FASE-4");
   });
 
-  it("tradução substitui a visão geral e os snippets; o título e a URL ficam", () => {
+  it("tradução substitui a visão geral; o título e a URL ficam", () => {
     const html = render(base, {
       translated: { answer: "Overview (translated)", snippets: ["snippet traduzido"] },
     });
     expect(html).toContain("Overview (translated)");
-    expect(html).toContain("snippet traduzido");
     expect(html).not.toContain("trecho");
     expect(html).toContain("Exemplo");
     expect(html).toContain('href="https://www.example.com/a"');
+  });
+
+  it("resposta recém-chegada (animate) começa vazia: sem fontes nem selo até terminar", () => {
+    const html = render({ ...base, animate: true, response: responseFixture({ cached: true }) });
+    expect(html).toContain("Pular");
+    expect(html).toContain('aria-busy="true"');
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).not.toContain("Fontes");
+    expect(html).not.toContain("Do cache");
+    expect(html).not.toContain("SLOT");
+    expect(render({ ...base, animate: true }, { enhancement: "SLOT" })).not.toContain("SLOT");
   });
 
   it("texto traduzido nunca vira HTML", () => {

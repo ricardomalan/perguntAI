@@ -51,3 +51,42 @@ body {
   font-family: var(--font-sans);
   color-scheme: light dark;
 }
+
+@theme {
+  --animate-fade-in: fade-in 0.35s ease-out both;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/* Cursor do efeito "escrevendo": colado ao fim do último bloco de texto. */
+.typewriter-caret > div > :last-child:not(ul, ol, pre, blockquote)::after,
+.typewriter-caret > div > :is(ul, ol):last-child > li:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 0.5ch;
+  height: 1.05em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .typewriter-caret > div > :last-child:not(ul, ol, pre, blockquote)::after,
+  .typewriter-caret > div > :is(ul, ol):last-child > li:last-child::after {
+    animation: caret-blink 1s steps(1) infinite;
+  }
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}

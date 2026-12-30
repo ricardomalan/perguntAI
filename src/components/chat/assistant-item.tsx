@@ -13,9 +13,11 @@ const EMPTY_SOURCES: never[] = [];
 export function AssistantItem({
   message,
   onRetry,
+  onAnimationDone,
 }: {
   message: AssistantMessageState;
   onRetry?: () => void;
+  onAnimationDone?: () => void;
 }) {
   const locale = useLocale();
   const ai = useAiSummary(message);
@@ -40,6 +42,7 @@ export function AssistantItem({
     <AssistantMessage
       message={message}
       onRetry={onRetry}
+      onTypingDone={onAnimationDone}
       translated={translated}
       enhancement={
         done && hasContent ? <AssistantEnhancements ai={ai} translation={translation} /> : undefined
