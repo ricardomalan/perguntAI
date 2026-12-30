@@ -23,7 +23,11 @@
     "suggestion1": "Como funciona a fotossíntese?",
     "suggestion2": "Quais são as principais novidades do Next.js?",
     "suggestion3": "O que é o efeito estufa?",
-    "suggestion4": "Como fazer pão caseiro?"
+    "suggestion4": "Como fazer pão caseiro?",
+    "inputPlaceholderAi": "Pergunte à IA sobre esta conversa...",
+    "modeLabel": "Como responder a próxima pergunta",
+    "modeWeb": "Pesquisar na web (gasta 1 pergunta)",
+    "modeAi": "Perguntar à IA sobre esta conversa (grátis)"
   },
   "Answer": {
     "overview": "Visão geral",
@@ -33,6 +37,42 @@
     "noSummary": "Não gerei um resumo, veja as fontes.",
     "noResults": "Não encontrei resultados.",
     "opensInNewTab": "abre em nova aba"
+  },
+  "Llm": {
+    "button": "Resposta com IA no navegador",
+    "badge": "IA no navegador",
+    "localNote": "Gerado no seu dispositivo; pode conter erros.",
+    "consentTitle": "Ativar a IA no navegador?",
+    "consentBody": "Vai baixar {size} uma única vez (fica em cache no navegador). Roda 100% no seu dispositivo; nada é enviado a servidores.",
+    "consentSaveData": "Seu navegador está com a economia de dados ativada. Prefira uma rede Wi-Fi: o download é grande.",
+    "consentEnable": "Ativar",
+    "consentDecline": "Agora não",
+    "waiting": "Preparando a IA... acompanhe o progresso perto do campo de pergunta.",
+    "loadingTitle": "Carregando a IA no navegador",
+    "loadingHint": "Na primeira vez, o modelo é baixado; depois fica em cache.",
+    "progressLabel": "Progresso do carregamento da IA",
+    "cancel": "Cancelar",
+    "writing": "A IA está escrevendo...",
+    "stop": "Parar",
+    "regenerate": "Gerar de novo",
+    "close": "Fechar",
+    "generationError": "A IA no navegador falhou ao responder. Tente novamente.",
+    "loadError": "Não consegui carregar a IA no navegador. Verifique a conexão e o espaço disponível e tente novamente.",
+    "answerLabel": "Resposta da IA no navegador"
+  },
+  "Translate": {
+    "to": "Traduzir para {language}",
+    "translating": "Traduzindo...",
+    "showOriginal": "Ver original",
+    "engineChrome": "Traduzido no dispositivo (Chrome)",
+    "engineMyMemory": "Traduzido por MyMemory (o texto é enviado a esse serviço)",
+    "errorGeneric": "Não consegui traduzir agora. Tente novamente mais tarde.",
+    "errorQuota": "A cota gratuita de tradução acabou por hoje. Tente novamente amanhã.",
+    "errorNetwork": "Não consegui conectar ao serviço de tradução. Verifique sua internet.",
+    "languages": {
+      "pt": "Português",
+      "en": "English"
+    }
   },
   "Limits": {
     "explain": "Para manter o serviço gratuito, cada visitante pode fazer {max} perguntas a cada {hours, plural, one {# hora} other {# horas}}.",

@@ -23,7 +23,11 @@
     "suggestion1": "How does photosynthesis work?",
     "suggestion2": "What are the main new features in Next.js?",
     "suggestion3": "What is the greenhouse effect?",
-    "suggestion4": "How do I bake homemade bread?"
+    "suggestion4": "How do I bake homemade bread?",
+    "inputPlaceholderAi": "Ask the AI about this conversation...",
+    "modeLabel": "How to answer the next question",
+    "modeWeb": "Search the web (uses 1 question)",
+    "modeAi": "Ask the AI about this conversation (free)"
   },
   "Answer": {
     "overview": "Overview",
@@ -33,6 +37,42 @@
     "noSummary": "I couldn't generate a summary, see the sources.",
     "noResults": "I found no results.",
     "opensInNewTab": "opens in a new tab"
+  },
+  "Llm": {
+    "button": "In-browser AI answer",
+    "badge": "In-browser AI",
+    "localNote": "Generated on your device; it may contain mistakes.",
+    "consentTitle": "Turn on the in-browser AI?",
+    "consentBody": "It will download {size} once (kept in your browser cache). It runs 100% on your device; nothing is sent to servers.",
+    "consentSaveData": "Your browser has data saver turned on. Prefer a Wi-Fi network: the download is large.",
+    "consentEnable": "Turn on",
+    "consentDecline": "Not now",
+    "waiting": "Preparing the AI... follow the progress near the question box.",
+    "loadingTitle": "Loading the in-browser AI",
+    "loadingHint": "The model is downloaded the first time; after that it stays cached.",
+    "progressLabel": "AI loading progress",
+    "cancel": "Cancel",
+    "writing": "The AI is writing...",
+    "stop": "Stop",
+    "regenerate": "Generate again",
+    "close": "Close",
+    "generationError": "The in-browser AI failed to answer. Please try again.",
+    "loadError": "I couldn't load the in-browser AI. Check your connection and free space, then try again.",
+    "answerLabel": "In-browser AI answer"
+  },
+  "Translate": {
+    "to": "Translate to {language}",
+    "translating": "Translating...",
+    "showOriginal": "Show original",
+    "engineChrome": "Translated on your device (Chrome)",
+    "engineMyMemory": "Translated by MyMemory (the text is sent to that service)",
+    "errorGeneric": "I couldn't translate right now. Please try again later.",
+    "errorQuota": "The free translation quota ran out for today. Try again tomorrow.",
+    "errorNetwork": "I couldn't reach the translation service. Check your internet.",
+    "languages": {
+      "pt": "Português",
+      "en": "English"
+    }
   },
   "Limits": {
     "explain": "To keep the service free, each visitor can ask {max} questions every {hours, plural, one {# hour} other {# hours}}.",
