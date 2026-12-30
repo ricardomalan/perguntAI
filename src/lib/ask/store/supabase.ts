@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { AskCachePayload, AskLocale } from "../types";
+import { STORE_TIMEOUT_MS } from "./config";
 import type { AskStore, DailyResult, RateResult } from "./types";
 
 type RateRow = { allowed: boolean; remaining: number; reset_at: string | null };
@@ -19,6 +20,13 @@ function fail(op: string, error: { message: string } | null): never {
   throw new Error(`Supabase ${op} failed: ${error?.message ?? "unknown"}`);
 }
 
+/** `fetch` com timeout: projeto pausado/fora do ar não pode travar a requisição. */
+function timeoutFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const timeout = AbortSignal.timeout(STORE_TIMEOUT_MS);
+  const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+  return fetch(input, { ...init, signal });
+}
+
 /**
  * Store em Postgres (Supabase). Usa a chave **service_role** (ignora RLS), por
  * isso este módulo é `server-only` e a chave nunca tem prefixo NEXT_PUBLIC_.
@@ -30,6 +38,7 @@ export class SupabaseStore implements AskStore {
   constructor(url: string, serviceRoleKey: string) {
     this.client = createClient(url, serviceRoleKey, {
       auth: { persistSession: false, autoRefreshToken: false },
+      global: { fetch: timeoutFetch },
     });
   }
 

@@ -14,10 +14,14 @@ export type DailyResult = {
 };
 
 /**
- * Armazenamento de rate limit, cache e contador diário. Duas implementações:
- * memória (dev sem Supabase) e Supabase (produção, funções SQL atômicas).
+ * Armazenamento de rate limit, cache e contador diário. Implementações: memória
+ * (dev / último recurso), Supabase (funções SQL atômicas) e Upstash Redis (scripts
+ * Lua atômicos). Em produção elas ficam atrás de um `FailoverStore` (router.ts).
  */
 export interface AskStore {
+  /** Só diagnóstico (header de debug em dev): store(s) que atenderam a requisição. */
+  readonly servedBy?: string;
+
   /** Conta e, se couber, registra um hit — atomicamente. */
   consumeRate(
     ipHash: string,
