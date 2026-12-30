@@ -34,9 +34,14 @@ describe("mensagens i18n", () => {
     }
   });
 
-  it("o aviso de limite menciona 5 perguntas e 3 horas", () => {
-    expect(ptBR.Chat.limitNotice).toContain("5 perguntas a cada 3 horas");
-    expect(en.Chat.limitNotice).toContain("5 questions every 3 hours");
+  it("os limites vêm da API: nada de números fixos nas mensagens", () => {
+    for (const m of [ptBR, en]) {
+      expect(m.Limits.explain).toContain("{max}");
+      expect(m.Limits.explain).toContain("{hours");
+      expect(m.Limits.status).toContain("{remaining}");
+      expect(m.Limits.status).toContain("{max}");
+      expect(m.Limits.status).toContain("{time}");
+    }
   });
 
   it("o roteamento tem pt-BR como padrão e en como alternativa", () => {

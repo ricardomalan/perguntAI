@@ -5,14 +5,54 @@
   },
   "Home": {
     "title": "perguntAI",
-    "subtitle": "Ask anything. Answers come with web sources.",
-    "emptyHint": "Your conversation will show up here."
+    "subtitle": "Ask anything. Answers come with web sources."
   },
   "Chat": {
     "inputLabel": "Your question",
     "inputPlaceholder": "Ask anything...",
+    "inputPlaceholderExhausted": "Question limit reached",
     "send": "Send",
-    "limitNotice": "You can ask 5 questions every 3 hours (free plan)."
+    "counter": "{count}/{max}",
+    "conversationLabel": "Conversation",
+    "newConversation": "New conversation",
+    "you": "You",
+    "assistant": "perguntAI",
+    "searching": "Searching the web...",
+    "retry": "Try again",
+    "suggestionsTitle": "Try asking",
+    "suggestion1": "How does photosynthesis work?",
+    "suggestion2": "What are the main new features in Next.js?",
+    "suggestion3": "What is the greenhouse effect?",
+    "suggestion4": "How do I bake homemade bread?"
+  },
+  "Answer": {
+    "overview": "Overview",
+    "sources": "Sources",
+    "cached": "From cache",
+    "cachedHint": "Saved answer from a recent search",
+    "noSummary": "I couldn't generate a summary, see the sources.",
+    "noResults": "I found no results.",
+    "opensInNewTab": "opens in a new tab"
+  },
+  "Limits": {
+    "explain": "To keep the service free, each visitor can ask {max} questions every {hours, plural, one {# hour} other {# hours}}.",
+    "status": "You have {remaining} of {max} questions. Renews at {time}.",
+    "statusNoReset": "You have {remaining} of {max} questions.",
+    "exhausted": "You used all {max} questions. Renews at {time}.",
+    "exhaustedNoReset": "You used all {max} questions. Try again later.",
+    "bypass": "Developer mode: no limit",
+    "dailyCap": "Daily service limit reached; showing saved answers only."
+  },
+  "Errors": {
+    "invalid_input": "Your question must be between 3 and 500 characters.",
+    "rate_limited": "You reached the limit of {max} questions. Renews at {time}.",
+    "rate_limitedNoTime": "You reached the question limit. Try again later.",
+    "daily_cap_reached": "The service's daily search limit was reached. I can only show saved answers; try again tomorrow.",
+    "search_unavailable": "Search is unavailable right now.",
+    "upstream_error": "The search service failed. Please try again.",
+    "internal_error": "Something went wrong on our side. Please try again.",
+    "network": "I couldn't connect. Check your internet and try again.",
+    "timeout": "The search took too long. Please try again."
   },
   "Header": {
     "language": "Language",
@@ -22,7 +62,7 @@
     }
   },
   "Footer": {
-    "text": "perguntAI is open source (MIT). Answers may contain mistakes: check the sources."
+    "text": "Answers are generated from web searches and may contain mistakes. Check the sources."
   },
   "NotFound": {
     "title": "Page not found",

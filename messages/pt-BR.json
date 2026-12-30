@@ -5,14 +5,54 @@
   },
   "Home": {
     "title": "perguntAI",
-    "subtitle": "Pergunte qualquer coisa. A resposta vem com fontes da web.",
-    "emptyHint": "Sua conversa aparecerá aqui."
+    "subtitle": "Pergunte qualquer coisa. A resposta vem com fontes da web."
   },
   "Chat": {
     "inputLabel": "Sua pergunta",
     "inputPlaceholder": "Pergunte alguma coisa...",
+    "inputPlaceholderExhausted": "Limite de perguntas atingido",
     "send": "Enviar",
-    "limitNotice": "Você pode fazer 5 perguntas a cada 3 horas (plano gratuito)."
+    "counter": "{count}/{max}",
+    "conversationLabel": "Conversa",
+    "newConversation": "Nova conversa",
+    "you": "Você",
+    "assistant": "perguntAI",
+    "searching": "Pesquisando na web...",
+    "retry": "Tentar novamente",
+    "suggestionsTitle": "Experimente perguntar",
+    "suggestion1": "Como funciona a fotossíntese?",
+    "suggestion2": "Quais são as principais novidades do Next.js?",
+    "suggestion3": "O que é o efeito estufa?",
+    "suggestion4": "Como fazer pão caseiro?"
+  },
+  "Answer": {
+    "overview": "Visão geral",
+    "sources": "Fontes",
+    "cached": "Do cache",
+    "cachedHint": "Resposta salva de uma busca recente",
+    "noSummary": "Não gerei um resumo, veja as fontes.",
+    "noResults": "Não encontrei resultados.",
+    "opensInNewTab": "abre em nova aba"
+  },
+  "Limits": {
+    "explain": "Para manter o serviço gratuito, cada visitante pode fazer {max} perguntas a cada {hours, plural, one {# hora} other {# horas}}.",
+    "status": "Você tem {remaining} de {max} perguntas. Renova às {time}.",
+    "statusNoReset": "Você tem {remaining} de {max} perguntas.",
+    "exhausted": "Você usou suas {max} perguntas. Renova às {time}.",
+    "exhaustedNoReset": "Você usou suas {max} perguntas. Tente novamente mais tarde.",
+    "bypass": "Modo desenvolvedor: sem limite",
+    "dailyCap": "Limite diário do serviço atingido; mostrando apenas respostas salvas."
+  },
+  "Errors": {
+    "invalid_input": "Sua pergunta precisa ter entre 3 e 500 caracteres.",
+    "rate_limited": "Você atingiu o limite de {max} perguntas. Renova às {time}.",
+    "rate_limitedNoTime": "Você atingiu o limite de perguntas. Tente novamente mais tarde.",
+    "daily_cap_reached": "O limite diário de buscas do serviço foi atingido. Só consigo mostrar respostas salvas; tente de novo amanhã.",
+    "search_unavailable": "A busca está indisponível no momento.",
+    "upstream_error": "O serviço de busca falhou. Tente novamente.",
+    "internal_error": "Algo deu errado do nosso lado. Tente novamente.",
+    "network": "Não consegui conectar. Verifique sua internet e tente novamente.",
+    "timeout": "A busca demorou demais. Tente novamente."
   },
   "Header": {
     "language": "Idioma",
@@ -22,7 +62,7 @@
     }
   },
   "Footer": {
-    "text": "perguntAI é de código aberto (MIT). As respostas podem conter erros: confira as fontes."
+    "text": "Respostas geradas a partir de buscas na web; podem conter erros. Verifique as fontes."
   },
   "NotFound": {
     "title": "Página não encontrada",
