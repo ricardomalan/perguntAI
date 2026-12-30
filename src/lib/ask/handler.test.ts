@@ -136,3 +136,33 @@ describe("GET /api/ask/limits handler", () => {
     expect((await res.json()).limits.bypass).toBe(true);
   });
 });
+
+describe("header de debug x-perguntai-store", () => {
+  const scoped = () => {
+    const deps = makeDeps();
+    return { ...deps, store: Object.assign(deps.store, { servedBy: "upstash" }) } as AskDeps;
+  };
+  const body = JSON.stringify({ question: "Qual a capital da França?", locale: "pt-BR" });
+  const req = () =>
+    new Request("http://localhost/api/ask", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body,
+    });
+
+  it("aparece fora de produção", async () => {
+    const res = await handleAskRequest(req(), scoped());
+    expect(res.headers.get("x-perguntai-store")).toBe("upstash");
+  });
+
+  it("NUNCA aparece em produção", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    try {
+      const res = await handleAskRequest(req(), scoped());
+      expect(res.status).toBe(200);
+      expect(res.headers.get("x-perguntai-store")).toBeNull();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+});

@@ -19,13 +19,20 @@ function errorResponse(code: AskErrorBody["error"]["code"], status: number) {
   return json(body, status);
 }
 
-function toResponse(outcome: AskOutcome): Response {
-  if (outcome.status === 200) return json(outcome.body, 200);
+/** Header de debug com o store que atendeu. SÓ em desenvolvimento, nunca em produção. */
+function debugHeaders(deps: AskDeps): Record<string, string> {
+  if (process.env.NODE_ENV === "production") return {};
+  const servedBy = deps.store.servedBy;
+  return servedBy ? { "x-perguntai-store": servedBy } : {};
+}
+
+function toResponse(outcome: AskOutcome, debug: Record<string, string>): Response {
+  if (outcome.status === 200) return json(outcome.body, 200, debug);
   const extra: Record<string, string> =
     outcome.retryAfterSeconds !== undefined
       ? { "Retry-After": String(outcome.retryAfterSeconds) }
       : {};
-  return json(outcome.body, outcome.status, extra);
+  return json(outcome.body, outcome.status, { ...extra, ...debug });
 }
 
 /** Monta as dependências reais a partir do ambiente e da requisição. */
@@ -60,7 +67,9 @@ export async function handleAskRequest(
     }
     const parsed = await readAskRequest(req);
     if (!parsed.ok) return errorResponse("invalid_input", 400);
-    return toResponse(await handleAsk(parsed.data, deps ?? (await buildDeps(req))));
+    const d = deps ?? (await buildDeps(req));
+    const outcome = await handleAsk(parsed.data, d);
+    return toResponse(outcome, debugHeaders(d));
   } catch {
     return errorResponse("internal_error", 500);
   }
@@ -72,9 +81,10 @@ export async function handleLimitsRequest(
   deps?: AskDeps,
 ): Promise<Response> {
   try {
-    const limits = await getLimits(deps ?? (await buildDeps(req)));
+    const d = deps ?? (await buildDeps(req));
+    const limits = await getLimits(d);
     const body: AskLimitsResponse = { limits };
-    return json(body, 200);
+    return json(body, 200, debugHeaders(d));
   } catch {
     return errorResponse("internal_error", 500);
   }
