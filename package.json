@@ -14,6 +14,7 @@
     "@mlc-ai/web-llm": "^0.2.89",
     "@supabase/supabase-js": "^2.121.0",
     "@tavily/core": "^1.1.0",
+    "@upstash/redis": "^1.41.1",
     "lucide-react": "^1.96.0",
     "next": "16.5.3",
     "next-intl": "^4.17.5",
@@ -35,6 +36,7 @@
     "jsdom": "^29.1.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
-    "vitest": "^4.1.12"
+    "vitest": "^4.1.12",
+    "wasmoon": "^1.16.0"
   }
 }
