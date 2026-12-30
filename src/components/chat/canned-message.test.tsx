@@ -64,4 +64,22 @@ describe("CannedMessage", () => {
     expect(render("thanks")).toContain("De nada");
     expect(render("thanks", { locale: "en" })).toContain("You&#x27;re welcome");
   });
+
+  it("creator mostra o nome e os 3 links seguros", () => {
+    for (const locale of ["pt-BR", "en"] as const) {
+      const html = render("creator", { locale });
+      expect(html).toContain("<strong>Ricardo Malan</strong>");
+      for (const href of [
+        "https://github.com/ricardomalan",
+        "https://www.linkedin.com/in/ricardomalanjc/",
+        "https://www.youtube.com/@ricardomalan",
+      ]) {
+        expect(html).toMatch(
+          new RegExp(
+            `<a href="${href}" target="_blank" rel="noopener noreferrer nofollow"`,
+          ),
+        );
+      }
+    }
+  });
 });
