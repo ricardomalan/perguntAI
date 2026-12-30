@@ -10,6 +10,7 @@ Repositório **público** (MIT) → segurança é requisito, não extra.
 - `next-intl` — interface em **pt-BR** (padrão) e **en**
 - Supabase (Postgres + pgvector, Storage, Auth) — hospedado
 - `@tavily/core` (somente servidor)
+- `@upstash/redis` (somente servidor; store alternativo/failover)
 - `@mlc-ai/web-llm` (somente cliente, opt-in)
 - zod para validação, vitest para testes
 - Deploy: Vercel
@@ -36,7 +37,18 @@ Pergunta (idioma da UI)
 - Teto global de 30 buscas/dia; ao atingir, responde só com cache/PDFs e avisa.
 - Perguntas de continuação respondidas pela IA do navegador **não** consomem perguntas (não chamam `/api/ask`; o composer tem um alternador web/IA quando o modelo está pronto e há uma resposta da web na conversa).
 - **Bypass do dono:** em desenvolvimento (`NODE_ENV !== "production"`) não há limite por IP. Em produção, admin autenticado (fase futura) não tem limite.
-- Sem Supabase configurado em dev → store em memória (fallback), para rodar local só com a chave Tavily.
+- Sem Supabase/Upstash configurado em dev → store em memória (fallback), para rodar local só com a chave Tavily.
+
+## Armazenamento e failover
+
+Motivo: o Supabase gratuito pausa (manualmente ou após ~7 dias sem uso) e o dono quer o site funcionando com os mesmos limites. Memória na Vercel não é confiável (várias instâncias/cold start), então o segundo store é **Upstash Redis** (REST, via Vercel Marketplace).
+
+- `AskStore` tem 3 implementações: `MemoryStore`, `SupabaseStore` (funções SQL), `UpstashStore` (scripts Lua atômicos: rate limit em sorted set de janela deslizante, teto diário com INCR condicional; cache `SET EX`; refund = `ZPOPMAX`). Chaves `perguntai:{rate|daily|cache}:...`.
+- `ASK_STORE=auto|supabase|upstash|memory` (padrão `auto`: Supabase -> Upstash -> memória). Forçado e não configurado → erro no log e memória (não derruba o site). Credenciais Upstash: `UPSTASH_REDIS_REST_*` ou `KV_REST_API_*`.
+- `auto` usa `FailoverStore` (`store/router.ts`): timeout de 2 s por operação (também no fetch do Supabase e no cliente Upstash), falha → store marcado indisponível por 60 s (circuit breaker em memória do processo, half-open com uma única requisição de teste) e a mesma operação é refeita no próximo da lista. Uma log por transição.
+- **Refund consistente:** cada requisição usa um `ScopedStore` que lembra qual store atendeu o `consumeRate`; o `refundRate` vai direto a ele (sem failover). Se falhar, o service já ignora (pior caso: o visitante perde 1 pergunta).
+- **Limitações assumidas:** contadores/cache não migram entre stores (visitantes podem ganhar perguntas de volta na troca); o teto diário é por store (pior caso 2x o teto no dia da troca); operação com timeout pode ser aplicada nos dois stores.
+- Header `x-perguntai-store` só fora de produção.
 
 ## Tradução
 

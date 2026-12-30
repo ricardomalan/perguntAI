@@ -73,12 +73,32 @@ A detecção (`src/lib/client/canned/`) é conservadora: a mensagem inteira, nor
 
 ## Supabase (produção)
 
-Sem `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` o app usa um store em memória, apenas para desenvolvimento local (não vale em produção: cada instância serverless teria seus próprios contadores). Em produção:
+Sem `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (e sem Upstash) o app usa um store em memória, apenas para desenvolvimento local (não vale em produção: cada instância serverless teria seus próprios contadores). Veja também [Armazenamento e failover](#armazenamento-e-failover). Em produção:
 
 1. Crie um projeto no Supabase e aplique as migrations de `supabase/migrations` (`supabase db push` ou SQL Editor; veja [supabase/README.md](supabase/README.md)).
 2. Defina na Vercel `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `IP_HASH_SALT` (`openssl rand -hex 32`) e `TAVILY_API_KEY`.
 
 As tabelas têm RLS ligado e nenhuma policy: só o servidor, com a chave `service_role`, acessa. O IP é guardado apenas como `sha256(IP_HASH_SALT + ip)`.
+
+## Armazenamento e failover
+
+Limites por visitante, cache e teto diário ficam num **store**, escolhido por `ASK_STORE`:
+
+| Valor | Comportamento |
+| --- | --- |
+| `auto` (padrão) | Supabase (se configurado) -> Upstash Redis (se configurado) -> memória, **com failover automático** |
+| `supabase` / `upstash` | usa só ele, sem failover; se não estiver configurado, loga um erro e cai para memória (o site não cai) |
+| `memory` | só memória (dev; **não confiável na Vercel**: cada instância/cold start tem seus contadores) |
+
+**Conectar o Upstash Redis na Vercel:** projeto na Vercel -> Storage -> Marketplace -> *Upstash Redis* -> criar/conectar ao projeto. A integração cria sozinha `KV_REST_API_URL` e `KV_REST_API_TOKEN` (o app também aceita `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`, que o painel da Upstash mostra). Faça um novo deploy. O token é segredo: só servidor, nunca `NEXT_PUBLIC_`. Localmente, ponha o mesmo par em `.env.local` (opcional).
+
+**Failover (`auto`).** Cada operação vai ao primeiro store disponível. Se ele falhar (erro de rede, timeout de 2 s, erro HTTP/PostgREST, como o de um projeto Supabase **pausado**), ele é marcado como indisponível por **60 s** (circuit breaker em memória do processo) e a mesma operação é refeita no próximo da lista, na mesma requisição, então o visitante não percebe. Passados 60 s, uma requisição testa o primário de novo; se voltou, ele volta a ser o preferido. Cada troca é logada uma vez (nome do store, sem segredos nem IPs). Com um único store configurado não há failover. Em desenvolvimento, o header `x-perguntai-store` da resposta mostra qual store atendeu (nunca em produção).
+
+Consistência de uma requisição: o refund de uma pergunta (quando não foi respondida por culpa nossa) sempre vai ao **mesmo store que registrou o consumo**, mesmo que o breaker tenha mudado no meio; cache e teto diário podem trocar de store livremente.
+
+**O que acontece ao pausar o Supabase:** o site continua com os limites, usando o Upstash. Contadores e cache **não migram** entre stores (cada um tem os seus), então na troca visitantes podem "ganhar de volta" as perguntas da janela e respostas em cache ficam indisponíveis até serem refeitas. O teto diário continua protegendo os créditos do Tavily, mas é **por store**: se a troca acontecer no meio do dia, no pior caso podem ocorrer até 2x o teto naquele dia (ex.: 60 buscas em vez de 30). Também, uma operação que deu timeout pode ter sido aplicada no store original além de refeita no próximo (contagem em dobro rara).
+
+Para escolher um modo na Vercel: Settings -> Environment Variables -> `ASK_STORE` = `supabase`, `upstash` ou `memory` (e redeploy). Ex.: com o Supabase pausado de propósito por muito tempo, `ASK_STORE=upstash` evita o atraso de 2 s do primeiro teste a cada 60 s. As chaves do Redis têm o prefixo `perguntai:` (rate/cache/daily) e expiram sozinhas.
 
 ## Segurança
 
@@ -89,7 +109,7 @@ As tabelas têm RLS ligado e nenhuma policy: só o servidor, com a chave `servic
 
 ## English (summary)
 
-perguntAI is an open, free ChatGPT-style chat that answers with a web-search-based overview (Tavily) plus sources, with no paid LLM API; an optional in-browser model (WebLLM/WebGPU, opt-in, ~1 GB one-time download, Chrome/Edge with WebGPU) can answer free follow-up questions, and answers can be translated on demand (Chrome Translator API, MyMemory fallback). The UI is available in Brazilian Portuguese and English. To run locally: `cp .env.example .env.local`, `npm install`, `npm run dev`. Limits: 5 questions per 3 hours per visitor and 30 searches per day globally. See [SECURITY.md](SECURITY.md) to report vulnerabilities.
+perguntAI is an open, free ChatGPT-style chat that answers with a web-search-based overview (Tavily) plus sources, with no paid LLM API; an optional in-browser model (WebLLM/WebGPU, opt-in, ~1 GB one-time download, Chrome/Edge with WebGPU) can answer free follow-up questions, and answers can be translated on demand (Chrome Translator API, MyMemory fallback). The UI is available in Brazilian Portuguese and English. To run locally: `cp .env.example .env.local`, `npm install`, `npm run dev`. Limits: 5 questions per 3 hours per visitor and 30 searches per day globally. Storage: Supabase and/or Upstash Redis with automatic failover (`ASK_STORE=auto|supabase|upstash|memory`). See [SECURITY.md](SECURITY.md) to report vulnerabilities.
 
 ## Licença
 
