@@ -32,15 +32,19 @@ function supabaseConnectSources(): string[] {
  *   payload RSC). 'wasm-unsafe-eval' é exigido para compilar WebAssembly
  *   (WebLLM/WebGPU na Fase 4). 'unsafe-eval' somente em dev (React debug).
  * - style-src 'unsafe-inline': estilos inline do Next.
- * - worker-src 'self' blob: o WebLLM roda em Web Worker criado a partir de blob.
- * - connect-src (chamadas feitas pelo NAVEGADOR):
+ * - worker-src 'self' blob: o WebLLM roda em Web Worker; o Next/Turbopack cria o
+ *   worker a partir de um blob que carrega os chunks do próprio domínio.
+ * - connect-src (chamadas feitas pelo NAVEGADOR). Conferido com @mlc-ai/web-llm
+ *   0.2.89 (`prebuiltAppConfig`): modelos em https://huggingface.co/mlc-ai/<modelo>
+ *   e libs wasm em https://raw.githubusercontent.com/mlc-ai/binary-mlc-llm-libs/...
  *     api.mymemory.translated.net  tradução de reserva (Fase 4), sem chave.
- *     huggingface.co, *.huggingface.co, *.hf.co  download dos pesos/tokenizer
- *       dos modelos do WebLLM (hf.co/CDN LFS redirecionam para esses hosts).
- *     raw.githubusercontent.com  bibliotecas wasm dos modelos do WebLLM (model
- *       libs) hospedadas no repositório mlc-ai/binary-mlc-llm-libs.
+ *     huggingface.co, *.huggingface.co, *.hf.co  download dos pesos/tokenizer;
+ *       `resolve/main/...` redireciona para o CDN LFS/Xet (cdn-lfs*.hf.co,
+ *       cas-bridge.xethub.hf.co), coberto por *.hf.co (o CSP também vale nos redirects).
+ *     raw.githubusercontent.com  bibliotecas wasm dos modelos (model libs).
  *     Supabase (do env)  dados/auth; inclui wss:// para Realtime.
  *     ws://localhost:* só em dev (HMR).
+ *   O Cache API do navegador (onde o WebLLM guarda o modelo) não é restrito por CSP.
  */
 const csp = [
   "default-src 'self'",

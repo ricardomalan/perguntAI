@@ -34,7 +34,7 @@ Pergunta (idioma da UI)
 
 - **5 perguntas a cada 3 horas** por visitante (IP). Cache hits também consomem; perguntas que falham por culpa nossa (sem chave, teto, erro do Tavily) são devolvidas. A UI mostra sempre: "Você tem X de 5 perguntas. Renova às HH:MM." e explica o motivo (plano gratuito).
 - Teto global de 30 buscas/dia; ao atingir, responde só com cache/PDFs e avisa.
-- Perguntas de continuação respondidas pela IA do navegador **não** consomem perguntas.
+- Perguntas de continuação respondidas pela IA do navegador **não** consomem perguntas (não chamam `/api/ask`; o composer tem um alternador web/IA quando o modelo está pronto e há uma resposta da web na conversa).
 - **Bypass do dono:** em desenvolvimento (`NODE_ENV !== "production"`) não há limite por IP. Em produção, admin autenticado (fase futura) não tem limite.
 - Sem Supabase configurado em dev → store em memória (fallback), para rodar local só com a chave Tavily.
 
@@ -42,7 +42,7 @@ Pergunta (idioma da UI)
 
 - UI: mensagens estáticas `messages/pt-BR.json` e `messages/en.json` (next-intl). Sem serviço externo.
 - Respostas: busca já no idioma da UI (`language` do Tavily: `pt`/`en`, apenas impulsiona o ranking, não filtra; a pergunta não é alterada); LLM do navegador responde no idioma da UI.
-- Tradução de conteúdo sob demanda (ex.: trecho em outro idioma): **Chrome Translator API** (on-device) quando disponível → reserva **MyMemory** (`api.mymemory.translated.net`, chamada do navegador, sem chave, sem e-mail).
+- Tradução de conteúdo sob demanda (ex.: trecho em outro idioma): **Chrome Translator API** (on-device) quando disponível → reserva **MyMemory** (`api.mymemory.translated.net`, chamada do navegador, sem chave, sem e-mail; pedaços de ≤480 bytes; cota anônima ~5000 caracteres/dia por IP; o texto vai a um serviço de terceiros e a UI avisa). Idioma de origem: `LanguageDetector` do Chrome ou heurística pt x en.
 
 ## Segurança (repo público)
 
@@ -60,7 +60,7 @@ Pergunta (idioma da UI)
 1. **Base** — scaffold Next, i18n, layout, headers de segurança, `.env.example`, CI (lint/typecheck/test/gitleaks), Dependabot.
 2. **Backend de perguntas** — migrations Supabase, cliente Tavily, cache, rate limit, teto diário, `POST /api/ask`, testes.
 3. **Interface do chat** — UI estilo ChatGPT, fontes, aviso de limites, troca de idioma, markdown seguro.
-4. **IA no navegador + tradução** — WebLLM opt-in com fallback, Chrome Translator + MyMemory.
+4. **IA no navegador + tradução** (feita) — WebLLM opt-in (Qwen2.5 1.5B q4f16_1, fallback q4f32_1; Web Worker; perguntas de continuação grátis), Chrome Translator + MyMemory.
 5. **PDFs (RAG)** — admin com login, upload, extração, chunks, embeddings (gte-small em Edge Function), busca híbrida.
 
 ## Convenções

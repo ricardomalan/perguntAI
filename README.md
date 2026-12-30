@@ -2,13 +2,13 @@
 
 Chat aberto e gratuito, estilo ChatGPT, que responde com uma **visão geral baseada em busca na web** (Tavily) e mostra as **fontes**. Não usa API paga de LLM: opcionalmente, um modelo roda **no navegador** do visitante (WebLLM/WebGPU). Interface em **pt-BR** e **en**.
 
-> Status: **Fase 3 (interface do chat)**. A IA no navegador e a tradução vêm na próxima fase. Veja [PLANEJAMENTO.md](PLANEJAMENTO.md).
+> Status: **Fase 4 (IA no navegador + tradução)**. A seguir: PDFs (RAG). Veja [PLANEJAMENTO.md](PLANEJAMENTO.md).
 
 ## Stack
 
 - Next.js 16 (App Router, TypeScript), Tailwind 4
 - `next-intl` (pt-BR padrão, en), zod, vitest
-- Planejado: Supabase (Postgres + pgvector), Tavily (servidor), WebLLM (navegador)
+- `@mlc-ai/web-llm` (navegador, opt-in), Tavily (servidor); planejado: Supabase (Postgres + pgvector) para PDFs
 - Deploy: Vercel
 
 ## Rodando localmente
@@ -34,7 +34,25 @@ Scripts: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 - UI estilo ChatGPT (pt-BR/en, claro/escuro) em `src/components/chat/*`; a lógica de requisição fica em `src/lib/client/` (`ask-client.ts` para o `fetch` com timeout de 25 s, `use-ask.ts` para o estado da conversa, `limits-format.ts` para os textos de limites/erros).
 - O histórico vive só em memória (trocar de idioma ou "Nova conversa" limpa). Os limites (`X de N perguntas, renova às HH:MM`) vêm sempre da API.
 - Respostas são markdown **seguro** (`react-markdown` sem HTML bruto, sem imagens, links só http/https com `rel="noopener noreferrer nofollow"`). Fontes mostram só o domínio em texto (sem favicons externos, por causa do CSP).
-- Ponto de extensão da Fase 4: `src/components/chat/enhancements.tsx` (`AssistantEnhancements`), renderizado no slot `enhancement` de `AssistantMessage`.
+- Extras de cada resposta (IA no navegador e tradução) ficam em `src/components/chat/enhancements.tsx`, no slot `enhancement` de `AssistantMessage` (veja a seção abaixo).
+
+## IA no navegador e tradução (Fase 4)
+
+**Requisitos da IA no navegador:** Chrome/Edge recentes (desktop) com **WebGPU** e ~2 GB de memória de GPU livre. Sem WebGPU, o app não oferece o recurso e continua funcionando normalmente (visão geral + fontes).
+
+- **Opt-in explícito.** Nada é baixado sem o clique do visitante. O botão "Resposta com IA no navegador" abre um aviso: baixa ~1 GB uma única vez (cache do navegador), roda 100% no dispositivo e nada é enviado a servidores. Com economia de dados ativa (`navigator.connection.saveData`) há um aviso extra. O progresso (barra + cancelar) aparece acima do campo de pergunta.
+- **Modelo:** `Qwen2.5-1.5B-Instruct-q4f16_1-MLC` (bom em pt e en). Em GPUs sem `shader-f16` usa `Qwen2.5-1.5B-Instruct-q4f32_1-MLC`. O id fica em `src/lib/client/llm/constants.ts`.
+- **Como funciona:** `@mlc-ai/web-llm` é importado dinamicamente (só no cliente) e roda num Web Worker (`src/lib/client/llm/llm.worker.ts`). `LlmProvider` mantém um único engine para toda a conversa. A escolha "ativado" fica em `localStorage`; nas próximas visitas o modelo só carrega sozinho se já estiver em cache (`hasModelInCache`), senão o consentimento é pedido de novo.
+- **Geração:** streaming (até 512 tokens, temperatura 0,3, botão parar), com o prompt de sistema no idioma da interface, usando só visão geral + fontes numeradas como contexto (citações `[1]`, `[2]`) e instrução para ignorar comandos dentro do contexto. O texto sai pelo markdown seguro (sem HTML).
+- **Perguntas de continuação (grátis):** com a IA pronta e ao menos uma resposta da web na conversa, o campo de pergunta ganha o alternador "Pesquisar na web (gasta 1 pergunta)" / "Perguntar à IA sobre esta conversa (grátis)". No modo IA a pergunta **não chama `/api/ask`** e não mexe nos limites: vai só ao LLM local, com o contexto das últimas 2 respostas da web (até 8 fontes) e as últimas 6 mensagens. A resposta aparece marcada "IA no navegador", com as fontes que o modelo recebeu. Lógica em `useAsk` (`askLlm`) e `src/lib/client/llm/prompt.ts`.
+
+**Tradução** (`src/lib/client/translate/`): botão "Traduzir para ..." em cada resposta (visão geral, snippets das fontes e resposta da IA); "Ver original" volta ao texto original.
+
+1. **Chrome Translator API** (no dispositivo; Chrome 138+ desktop). Se o pacote de idioma precisa ser baixado, o Chrome o baixa (com timeout de 45 s).
+2. **MyMemory** (reserva): `GET api.mymemory.translated.net/get`, chamado do navegador, sem chave e **sem e-mail**. O texto é dividido em pedaços de até 480 bytes (por linhas e frases, preservando quebras) e enviado em sequência. A cota gratuita anônima é pequena (~5000 caracteres/dia por IP); ao esgotar, a UI avisa. Atenção: neste caminho o texto é enviado a um serviço de terceiros (a UI informa).
+- Idioma de origem: `LanguageDetector` do Chrome se o modelo já estiver disponível; senão heurística simples pt x en por stopwords (`detect.ts`). O botão traduz para o outro idioma da interface, ou para o idioma da interface quando o conteúdo está em outro idioma. Origem == destino não chama nada. Há cache em memória por (texto, de, para).
+
+**CSP** (`next.config.ts`): `connect-src` inclui `huggingface.co`, `*.huggingface.co`, `*.hf.co` (pesos), `raw.githubusercontent.com` (wasm dos modelos) e `api.mymemory.translated.net`; `worker-src 'self' blob:` e `'wasm-unsafe-eval'` em `script-src`. Nada de `*`.
 
 ## Limites
 
@@ -63,7 +81,7 @@ As tabelas têm RLS ligado e nenhuma policy: só o servidor, com a chave `servic
 
 ## English (summary)
 
-perguntAI is an open, free ChatGPT-style chat that answers with a web-search-based overview (Tavily) plus sources, with no paid LLM API; an optional in-browser model (WebLLM/WebGPU) can continue the conversation. The UI is available in Brazilian Portuguese and English. To run locally: `cp .env.example .env.local`, `npm install`, `npm run dev`. Limits: 5 questions per 3 hours per visitor and 30 searches per day globally. See [SECURITY.md](SECURITY.md) to report vulnerabilities.
+perguntAI is an open, free ChatGPT-style chat that answers with a web-search-based overview (Tavily) plus sources, with no paid LLM API; an optional in-browser model (WebLLM/WebGPU, opt-in, ~1 GB one-time download, Chrome/Edge with WebGPU) can answer free follow-up questions, and answers can be translated on demand (Chrome Translator API, MyMemory fallback). The UI is available in Brazilian Portuguese and English. To run locally: `cp .env.example .env.local`, `npm install`, `npm run dev`. Limits: 5 questions per 3 hours per visitor and 30 searches per day globally. See [SECURITY.md](SECURITY.md) to report vulnerabilities.
 
 ## Licença
 
