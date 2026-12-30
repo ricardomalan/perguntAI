@@ -23,7 +23,7 @@ Pergunta (idioma da UI)
       → rate limit por IP: 5 perguntas / 3 horas (janela deslizante)
       → cache (pergunta normalizada + locale, TTL 7 dias)  → hit = 0 crédito
       → teto global diário: 30 buscas Tavily/dia (UTC)
-      → Tavily /search { search_depth: "basic", include_answer: "basic", max_results: 5, language }
+      → Tavily /search { search_depth: "basic", include_answer: "basic", max_results: 5, topic: "general", language: "pt"|"en" }
       → [futuro] busca híbrida nos PDFs (pgvector + full-text)
   ← { answer, sources[{title,url,snippet}], cached, limits{remaining, resetAt} }
   → A (sempre): mostra a visão geral + fontes
@@ -32,7 +32,7 @@ Pergunta (idioma da UI)
 
 ## Limites (explícitos para o visitante)
 
-- **5 perguntas a cada 3 horas** por visitante (IP). A UI mostra sempre: "Você tem X de 5 perguntas. Renova às HH:MM." e explica o motivo (plano gratuito).
+- **5 perguntas a cada 3 horas** por visitante (IP). Cache hits também consomem; perguntas que falham por culpa nossa (sem chave, teto, erro do Tavily) são devolvidas. A UI mostra sempre: "Você tem X de 5 perguntas. Renova às HH:MM." e explica o motivo (plano gratuito).
 - Teto global de 30 buscas/dia; ao atingir, responde só com cache/PDFs e avisa.
 - Perguntas de continuação respondidas pela IA do navegador **não** consomem perguntas.
 - **Bypass do dono:** em desenvolvimento (`NODE_ENV !== "production"`) não há limite por IP. Em produção, admin autenticado (fase futura) não tem limite.
@@ -41,7 +41,7 @@ Pergunta (idioma da UI)
 ## Tradução
 
 - UI: mensagens estáticas `messages/pt-BR.json` e `messages/en.json` (next-intl). Sem serviço externo.
-- Respostas: busca já no idioma da UI (`language` do Tavily); LLM do navegador responde no idioma da UI.
+- Respostas: busca já no idioma da UI (`language` do Tavily: `pt`/`en`, apenas impulsiona o ranking, não filtra; a pergunta não é alterada); LLM do navegador responde no idioma da UI.
 - Tradução de conteúdo sob demanda (ex.: trecho em outro idioma): **Chrome Translator API** (on-device) quando disponível → reserva **MyMemory** (`api.mymemory.translated.net`, chamada do navegador, sem chave, sem e-mail).
 
 ## Segurança (repo público)

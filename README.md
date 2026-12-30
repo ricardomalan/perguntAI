@@ -2,7 +2,7 @@
 
 Chat aberto e gratuito, estilo ChatGPT, que responde com uma **visão geral baseada em busca na web** (Tavily) e mostra as **fontes**. Não usa API paga de LLM: opcionalmente, um modelo roda **no navegador** do visitante (WebLLM/WebGPU). Interface em **pt-BR** e **en**.
 
-> Status: **Fase 1 (base)**. A interface real do chat e o backend de perguntas vêm nas próximas fases. Veja [PLANEJAMENTO.md](PLANEJAMENTO.md).
+> Status: **Fase 2 (backend de perguntas)**. A interface real do chat vem na próxima fase. Veja [PLANEJAMENTO.md](PLANEJAMENTO.md).
 
 ## Stack
 
@@ -16,18 +16,36 @@ Chat aberto e gratuito, estilo ChatGPT, que responde com uma **visão geral base
 Requer Node.js 20.9+ (recomendado 24).
 
 ```bash
-cp .env.example .env.local   # todas as variáveis são opcionais na Fase 1
+cp .env.example .env.local   # só TAVILY_API_KEY é necessária para testar localmente
 npm install
 npm run dev                  # http://localhost:3000
 ```
 
 Scripts: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
 
+## API
+
+- `POST /api/ask` com `{ "question": "...", "locale": "pt-BR" | "en" }` devolve `{ answer, sources, cached, limits, dailyCapReached }`. Os tipos estão em `src/lib/ask/types.ts`.
+- `GET /api/ask/limits` devolve `{ limits }` sem consumir.
+- Erros: `{ error: { code } }` com `invalid_input` (400), `rate_limited` (429, com `Retry-After` e `limits`), `daily_cap_reached` e `search_unavailable` (503), `upstream_error` (502) e `internal_error` (500). As mensagens ao usuário ficam no front (i18n).
+
 ## Limites
 
-- **5 perguntas a cada 3 horas** por visitante (por IP), por causa do plano gratuito das APIs.
-- Teto global de **30 buscas por dia**; ao atingir, só respostas em cache.
-- Em desenvolvimento (`NODE_ENV !== "production"`) não há limite por IP.
+- **5 perguntas a cada 3 horas** por visitante (por IP, janela deslizante), por causa do plano gratuito das APIs. `resetAt` é quando a pergunta mais antiga da janela expira.
+- Só consome pergunta válida. **Respostas vindas do cache também consomem** (simples e previsível). Se a pergunta não puder ser respondida por motivo nosso (sem chave, teto diário sem cache, erro do Tavily), o consumo é devolvido.
+- Cache de 7 dias por (idioma + pergunta normalizada); um cache hit não gasta crédito do Tavily.
+- Teto global de **30 buscas por dia (UTC)**; ao atingir, só respostas em cache (senão 503 `daily_cap_reached`). Vale também em desenvolvimento, para proteger os créditos.
+- Em desenvolvimento (`NODE_ENV !== "production"`) não há limite por IP. Para a Fase 5, `isOwnerRequest` em `src/lib/ask/owner.ts` é o ponto de extensão do admin.
+- Os valores vêm de `RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW_HOURS` e `DAILY_SEARCH_CAP`.
+
+## Supabase (produção)
+
+Sem `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` o app usa um store em memória, apenas para desenvolvimento local (não vale em produção: cada instância serverless teria seus próprios contadores). Em produção:
+
+1. Crie um projeto no Supabase e aplique as migrations de `supabase/migrations` (`supabase db push` ou SQL Editor; veja [supabase/README.md](supabase/README.md)).
+2. Defina na Vercel `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `IP_HASH_SALT` (`openssl rand -hex 32`) e `TAVILY_API_KEY`.
+
+As tabelas têm RLS ligado e nenhuma policy: só o servidor, com a chave `service_role`, acessa. O IP é guardado apenas como `sha256(IP_HASH_SALT + ip)`.
 
 ## Segurança
 
