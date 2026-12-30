@@ -1,6 +1,8 @@
 import { useTranslations } from "next-intl";
+import type { AskLimits } from "@/lib/ask/types";
 import type { ChatMessage } from "@/lib/client/use-ask";
 import { AssistantItem } from "./assistant-item";
+import { CannedMessage } from "./canned-message";
 import { LlmMessage } from "./llm-message";
 
 type Props = {
@@ -8,9 +10,11 @@ type Props = {
   onRetry: (assistantId: string) => void;
   onStopLlm: () => void;
   onAnimationDone: (assistantId: string) => void;
+  /** Limites atuais (as respostas prontas citam os números da API). */
+  limits?: AskLimits | null;
 };
 
-export function MessageList({ messages, onRetry, onStopLlm, onAnimationDone }: Props) {
+export function MessageList({ messages, onRetry, onStopLlm, onAnimationDone, limits = null }: Props) {
   const t = useTranslations("Chat");
   const lastId = messages.at(-1)?.id;
 
@@ -27,6 +31,12 @@ export function MessageList({ messages, onRetry, onStopLlm, onAnimationDone }: P
             </div>
           ) : message.role === "llm" ? (
             <LlmMessage message={message} onStop={onStopLlm} />
+          ) : message.role === "canned" ? (
+            <CannedMessage
+              message={message}
+              limits={limits}
+              onTypingDone={() => onAnimationDone(message.id)}
+            />
           ) : (
             <AssistantItem
               message={message}

@@ -44,6 +44,15 @@ describe("mensagens i18n", () => {
     }
   });
 
+  it("respostas prontas: limites por placeholder e versão sem números, nada fixo", () => {
+    for (const m of [ptBR, en]) {
+      expect(m.Canned.limitBullet).toContain("{max}");
+      expect(m.Canned.limitBullet).toContain("{hours");
+      expect(m.Canned.limitBulletNoNumbers).not.toMatch(/\d|\{/);
+      expect(m.Canned.badge).toContain("perguntAI");
+    }
+  });
+
   it("o roteamento tem pt-BR como padrão e en como alternativa", () => {
     expect(routing.defaultLocale).toBe("pt-BR");
     expect([...routing.locales].sort()).toEqual(["en", "pt-BR"]);

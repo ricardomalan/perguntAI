@@ -66,6 +66,7 @@ function ChatView() {
               onRetry={chat.retry}
               onStopLlm={chat.stopLlm}
               onAnimationDone={chat.finishAnimation}
+              limits={chat.limits}
             />
           </div>
         </div>

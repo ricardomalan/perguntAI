@@ -11,6 +11,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import { QUESTION_MAX_LENGTH, QUESTION_MIN_LENGTH } from "@/lib/ask/types";
+import { detectCannedIntent } from "@/lib/client/canned";
 
 type Props = {
   /** Envia a pergunta; devolve false se foi ignorada (o texto é mantido). */
@@ -56,7 +57,10 @@ export function Composer({
   }, [value]);
 
   const trimmed = value.trim();
-  const sendable = canSend && !exhausted && trimmed.length >= QUESTION_MIN_LENGTH;
+  // "oi" tem menos que o mínimo da API, mas respostas prontas (modo web) não chamam a API.
+  const longEnough =
+    trimmed.length >= QUESTION_MIN_LENGTH || (mode === "web" && !!detectCannedIntent(trimmed));
+  const sendable = canSend && !exhausted && longEnough;
 
   function submit() {
     if (!sendable) return;

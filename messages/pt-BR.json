@@ -77,7 +77,23 @@
     "languages": {
       "pt": "Português",
       "en": "English"
-    }
+    },
+    "autoTranslated": "Traduzido automaticamente",
+    "autoFailed": "Não foi possível traduzir automaticamente. Mostrando o original."
+  },
+  "Canned": {
+    "badge": "Resposta do perguntAI (não gasta perguntas)",
+    "label": "Resposta pronta do perguntAI",
+    "greeting": "Olá! Eu sou o perguntAI. Pergunte qualquer coisa: eu pesquiso na web e resumo com as fontes.",
+    "thanks": "De nada! Se tiver outra pergunta, é só mandar.",
+    "about": "O **perguntAI** é um assistente aberto e gratuito: você pergunta, ele pesquisa na web e devolve uma **visão geral resumida com as fontes**, para você conferir.",
+    "aboutMore": "Quer saber mais? Pergunte \"como funciona\".",
+    "howItWorks": "É simples: você escreve uma pergunta, eu **pesquiso na web** e mostro uma **visão geral resumida com as fontes**.",
+    "limitBullet": "**Limite gratuito:** para manter o serviço gratuito, cada visitante pode fazer {max} perguntas a cada {hours, plural, one {# hora} other {# horas}}. Esta resposta não gastou nenhuma.",
+    "limitBulletNoNumbers": "**Limite gratuito:** para manter o serviço gratuito, cada visitante tem um número limitado de perguntas por período. Esta resposta não gastou nenhuma.",
+    "aiBullet": "**IA no navegador (opcional):** depois da primeira resposta, você pode ativar uma IA que roda no seu dispositivo. É opcional, nada é enviado a servidores e as perguntas de continuação são grátis.",
+    "translateBullet": "**Tradução:** respostas em outro idioma são traduzidas automaticamente para o idioma da interface, e você pode traduzir qualquer resposta pelo botão de tradução.",
+    "tipsBullet": "**Boas perguntas** são específicas, como \"Qual a capital da Austrália?\" ou \"O que é fotossíntese?\"."
   },
   "Limits": {
     "explain": "Para manter o serviço gratuito, cada visitante pode fazer {max} perguntas a cada {hours, plural, one {# hora} other {# horas}}.",

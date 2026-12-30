@@ -77,7 +77,23 @@
     "languages": {
       "pt": "Português",
       "en": "English"
-    }
+    },
+    "autoTranslated": "Automatically translated",
+    "autoFailed": "Couldn't translate automatically. Showing the original."
+  },
+  "Canned": {
+    "badge": "perguntAI reply (free)",
+    "label": "Ready-made perguntAI reply",
+    "greeting": "Hi! I'm perguntAI. Ask me anything: I search the web and summarize it with sources.",
+    "thanks": "You're welcome! If you have another question, just send it.",
+    "about": "**perguntAI** is an open, free assistant: you ask, it searches the web and returns a **short overview with sources**, so you can check them.",
+    "aboutMore": "Want to know more? Ask \"how does this work\".",
+    "howItWorks": "It's simple: you write a question, I **search the web** and show a **short overview with sources**.",
+    "limitBullet": "**Free limit:** to keep the service free, each visitor can ask {max} questions every {hours, plural, one {# hour} other {# hours}}. This reply did not use any.",
+    "limitBulletNoNumbers": "**Free limit:** to keep the service free, each visitor has a limited number of questions per period. This reply did not use any.",
+    "aiBullet": "**In-browser AI (optional):** after the first answer, you can turn on an AI that runs on your device. It is opt-in, nothing is sent to servers, and follow-up questions are free.",
+    "translateBullet": "**Translation:** answers in another language are automatically translated into the interface language, and you can translate any answer with the translate button.",
+    "tipsBullet": "**Good questions** are specific, like \"What is the capital of Australia?\" or \"What is photosynthesis?\"."
   },
   "Limits": {
     "explain": "To keep the service free, each visitor can ask {max} questions every {hours, plural, one {# hour} other {# hours}}.",
